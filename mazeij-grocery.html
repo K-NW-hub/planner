@@ -41,10 +41,15 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 .check-label{font-size:14px;color:var(--text);transition:color .15s}
 .check-label.done{text-decoration:line-through;color:var(--t3)}
 .check-store{font-size:11px;color:var(--t3);margin-top:1px}
-.add-row{display:flex;gap:8px;margin-top:12px}
-.add-input{flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--surf);outline:none}
-.add-input:focus{border-color:var(--t2)}
-.add-store-in{width:140px;border:1px solid var(--border);border-radius:var(--radius);padding:10px 10px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--surf);outline:none;appearance:none}
+.say-box{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:20px}
+.say-box label{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:8px}
+.say-in{display:block;width:100%;min-height:96px;resize:vertical;border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px;font-family:'Inter',sans-serif;font-size:16px;line-height:1.45;color:var(--text);background:#fff}
+.say-in:focus{outline:2px solid var(--acc);outline-offset:1px}
+.say-box .add-btn{width:100%;min-height:44px;margin-top:10px}
+.say-msg{font-size:12px;color:var(--t2);margin-top:8px;min-height:18px}
+.wk-btns{display:flex;gap:8px}
+.wk-btns .reset-btn{min-height:44px}
+.wk-store{font-size:13px;font-weight:600;color:var(--acc);margin:16px 0 8px}
 .add-btn{background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:10px 16px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 
 /* Reminder items */
@@ -82,28 +87,32 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 <div class="page">
   <div class="page-title">Grocery &amp; <strong>Staples</strong></div>
   <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('staples')">Staples</button>
-    <button class="tab-btn" onclick="showTab('weekly')">This Week</button>
+    <button class="tab-btn" onclick="showTab('staples')">Staples</button>
+    <button class="tab-btn active" onclick="showTab('weekly')">This Week</button>
     <button class="tab-btn" onclick="showTab('friday')">For Claude Code</button>
   </div>
 
   <!-- Staples -->
-  <div class="tab-content active" id="tab-staples">
+  <div class="tab-content" id="tab-staples">
     <div id="staples-body"></div>
   </div>
 
   <!-- Weekly -->
-  <div class="tab-content" id="tab-weekly">
+  <div class="tab-content active" id="tab-weekly">
+    <div class="say-box">
+      <label for="say-in">Say or type what you need</label>
+      <textarea class="say-in" id="say-in" placeholder="Costco: vitamin B12. Trader Joe's: oat milk, almond milk, and vitamin C."></textarea>
+      <button class="add-btn" onclick="addSaid()">Add to my list</button>
+      <div class="say-msg" id="say-msg" role="status"></div>
+    </div>
     <div class="weekly-hdr">
       <div class="weekly-title">This week's list</div>
-      <button class="reset-btn" onclick="resetWeekly()">Reset</button>
+      <div class="wk-btns">
+        <button class="reset-btn" onclick="resetWeekly()">Uncheck all</button>
+        <button class="reset-btn" onclick="clearChecked()">Clear checked</button>
+      </div>
     </div>
     <div id="weekly-items"></div>
-    <div class="add-row">
-      <input class="add-input" type="text" id="new-item" placeholder="Add item…" onkeydown="if(event.key==='Enter')addWeekly()">
-      <input class="add-store-in" type="text" id="new-store" placeholder="Store">
-      <button class="add-btn" onclick="addWeekly()">Add</button>
-    </div>
   </div>
 
   <!-- For Claude Code -->
@@ -140,7 +149,8 @@ function loadWeekly() {
   catch(e) { weekly = JSON.parse(JSON.stringify(DEFAULT_WEEKLY)); }
 }
 function saveWeekly() { try { localStorage.setItem('mz-weekly', JSON.stringify(weekly)); } catch(e){} }
-function uid() { return 'w'+Date.now().toString(36); }
+let uidN = 0;
+function uid() { return 'w'+Date.now().toString(36)+(uidN++).toString(36); }
 
 function showTab(t) {
   document.querySelectorAll('.tab-btn').forEach((b,i) => {
@@ -154,14 +164,19 @@ function showTab(t) {
 function renderWeekly() {
   const el = document.getElementById('weekly-items');
   if(!weekly.length) { el.innerHTML='<div style="color:var(--t3);font-size:13px;padding:8px 0;">Nothing on the list yet.</div>'; return; }
-  el.innerHTML = weekly.map(w => `
-    <div class="check-item" onclick="toggleWeekly('${w.id}')">
+  const groups = [];
+  weekly.forEach(w => {
+    const s = w.store || 'Any store';
+    let g = groups.find(g => g.s === s);
+    if(!g) groups.push(g = {s, items:[]});
+    g.items.push(w);
+  });
+  groups.sort((a,b) => (a.s==='Any store') - (b.s==='Any store'));
+  el.innerHTML = groups.map(g => `<div class="wk-store">${esc(g.s)}</div>` + g.items.map(w => `
+    <div class="check-item" onclick="toggleWeekly('${esc(w.id)}')">
       <div class="check-box ${w.done?'checked':''}"></div>
-      <div class="check-body">
-        <div class="check-label ${w.done?'done':''}">${w.item}</div>
-        ${w.store?`<div class="check-store">${w.store}</div>`:''}
-      </div>
-    </div>`).join('');
+      <div class="check-body"><div class="check-label ${w.done?'done':''}">${esc(w.item)}</div></div>
+    </div>`).join('')).join('');
 }
 
 function toggleWeekly(id) {
@@ -174,14 +189,84 @@ function resetWeekly() {
   weekly.forEach(w => w.done=false); saveWeekly(); renderWeekly();
 }
 
-function addWeekly() {
-  const item = document.getElementById('new-item').value.trim();
-  if(!item) return;
-  weekly.push({id:uid(),item,store:document.getElementById('new-store').value.trim(),done:false});
-  document.getElementById('new-item').value='';
-  document.getElementById('new-store').value='';
-  saveWeekly(); renderWeekly();
+function clearChecked() {
+  const n = weekly.filter(w=>w.done).length;
+  if(!n || !confirm('Remove ' + n + ' checked ' + (n===1?'item':'items') + ' from the list?')) return;
+  weekly = weekly.filter(w=>!w.done); saveWeekly(); renderWeekly();
 }
+
+// Turns a spoken or typed list into items, each under its store
+const STORES = [["Trader Joe's","trader joe'?s?"],['Costco','costco'],['Sprouts','sprouts'],['Vons','vons'],['Ralphs',"ralph'?s"],
+  ['Farmers Market',"(?:the )?farmer'?s'? market"],['Whole Foods','whole foods'],['Target','target'],['Walmart','walmart'],['Albertsons',"albertson'?s"],
+  ['Pavilions','pavilions'],['Aldi','aldi'],['CVS','cvs'],['Walgreens','walgreens'],['Amazon','amazon']];
+const STORE_RE = '(?:vons or ralph\'?s|' + STORES.map(s=>s[1]).join('|') + ')';
+const FILLER = /^(?:okay|ok|so|um|uh|and|also|plus|then|well|please|hey|i'm|i am|we're|we are|i've|i|we|you|can|could|need|needs|to|want|would like|out of|running|low on|have|get|buy|go|stop by|pick up|grab|add|put|some|more|my|our)\b[\s:,-]*/i;
+const TAIL = /[\s,]*\b(?:right now|please|too|as well|this week|again|also)$/i;
+const KEEP = ['half and half','mac and cheese','macaroni and cheese','salt and pepper','peanut butter and jelly','rice and beans','chips and salsa'];
+
+function staples() { try { return JSON.parse(localStorage.getItem('mz-staples')) || {}; } catch(e) { return {}; } }
+function words(s) { return s.toLowerCase().split('—')[0].replace(/['’]/g,'').split(/[^a-z0-9]+/).filter(Boolean).map(w => w.length>3 ? w.replace(/(?<!s)s$/,'') : w); }
+function same(a,b) { return words(a).join(' ') === words(b).join(' '); }
+function storeName(t) {
+  t = t.trim();
+  if(/^vons or/i.test(t)) return 'Vons or Ralphs';
+  const n = STORES.find(s => new RegExp('^'+s[1]+'$','i').test(t))[0];
+  const known = weekly.map(w=>w.store).concat((staples().stores||[]).map(s=>s.store));
+  return known.includes(n) ? n : (known.find(k => k && k === 'Vons or Ralphs' && k.includes(n)) || n);
+}
+function usualStore(item) {
+  const hit = weekly.find(w => w.store && same(w.item,item)); if(hit) return hit.store;
+  const want = words(item), found = [];
+  (staples().stores||[]).forEach(s => (s.items||[]).forEach(i => { const h = words(i); if(want.every(w=>h.includes(w)) && !found.includes(s.store)) found.push(s.store); }));
+  return found.length===1 ? found[0] : '';
+}
+function tidy(s) {
+  s = s.trim(); let p;
+  do { p = s; s = s.replace(FILLER,'').replace(TAIL,'').trim(); } while(s !== p);
+  return s.replace(/^[\s:,\-•*]+|[\s:,\-]+$/g,'');
+}
+function parseSaid(text) {
+  text = text.replace(/[’‘]/g,"'");
+  KEEP.forEach(k => { text = text.replace(new RegExp('\\b'+k+'\\b','gi'), m => m.replace(/ and /i,' \u0001 ')); });
+  text = text.replace(/\b(lbs?|oz|ct|pkg|gal)\./gi,'$1');
+  text = text.replace(new RegExp('(^|[.\\n])[^.,\\n]*\\b(?:from|at) ('+STORE_RE+')\\s*:','gi'),'$1\n$2:');
+  const out = []; let current = '';
+  const lead = new RegExp('^(?:(?:from|at|for|in)\\s+)?('+STORE_RE+')(?=$|[\\s:,\\-])[\\s:,\\-]*','i');
+  const trail = new RegExp('\\s+(?:from|at|for|in)\\s+('+STORE_RE+')$','i');
+  const mid = new RegExp('\\s+(?=(?:from|at)\\s+'+STORE_RE+'\\s+(?:i|we|get|need)\\b)','gi');
+  text.replace(mid,'. ').split(/\n|;|[.!?](?=\s|$)/).forEach(sentence => {
+    const batch = []; let led = false;
+    sentence.split(/,|\band\b|\bplus\b|&/i).forEach(part => {
+      let s = tidy(part), m = s.match(lead);
+      if(m) { led = true; current = storeName(m[1]); s = tidy(s.slice(m[0].length)); }
+      let store = current, set = led;
+      m = s.match(trail);
+      if(m) {
+        store = storeName(m[1]); set = true; current = ''; s = tidy(s.slice(0,m.index));
+        batch.forEach(b => { if(!b.set) { b.store = store; b.set = true; } });
+      }
+      s = s.replace(/\u0001/g,'and');
+      if(s) batch.push({item:s.charAt(0).toUpperCase()+s.slice(1), store, set});
+    });
+    out.push(...batch);
+  });
+  return out.map(b => ({item:b.item, store:b.store || usualStore(b.item)}));
+}
+function addSaid() {
+  const box = document.getElementById('say-in'), msg = document.getElementById('say-msg');
+  const found = parseSaid(box.value); let added = 0, had = 0;
+  if(!found.length) { msg.textContent = 'Say or type at least one item first.'; return; }
+  found.forEach(f => {
+    const w = weekly.find(w => same(w.item,f.item) && (!f.store || !w.store || w.store===f.store));
+    if(w && !w.done) { had++; return; }
+    if(w) w.done = false; else weekly.push({id:uid(),item:f.item,store:f.store,done:false});
+    added++;
+  });
+  saveWeekly(); renderWeekly(); box.value=''; draft('');
+  msg.textContent = 'Added ' + added + '.' + (had ? ' ' + had + ' already on your list.' : '');
+}
+// Keeps unfinished words if the page refreshes
+function draft(v) { try { if(v) localStorage.setItem('mzsys-say',v); else localStorage.removeItem('mzsys-say'); } catch(e){} }
 
 function esc(s) { return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function renderStaples() {
@@ -195,6 +280,9 @@ function renderStaples() {
 }
 
 renderStaples(); loadWeekly(); renderWeekly();
+const sayIn = document.getElementById('say-in');
+sayIn.value = localStorage.getItem('mzsys-say') || '';
+sayIn.addEventListener('input', () => draft(sayIn.value));
 </script>
 </body>
 </html>
