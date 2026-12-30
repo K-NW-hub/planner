@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Grocery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5EEE2;--surf:#FDFAF4;--s2:#E8DFD0;--border:#D8CFC2;--text:#2A1E14;--t2:#7A6A5A;--t3:#A89880;--acc:#A04E22;--radius:7px}
+html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.site-nav{background:#2A1E14;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:50}
+.site-nav-inner{display:flex;gap:2px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.site-nav a{color:rgba(255,255,255,.60);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;font-weight:500}
+.site-nav a.active{background:var(--acc);color:#fff}
+.page{padding:20px 16px 80px;max-width:600px;margin:0 auto}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--text);margin-bottom:16px}
+.page-title strong{font-weight:600;color:var(--acc)}
+.tabs{display:flex;background:var(--s2);border-radius:var(--radius);padding:3px;margin-bottom:20px}
+.tab-btn{flex:1;padding:9px 8px;border:none;background:none;border-radius:5px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap}
+.tab-btn.active{background:var(--surf);color:var(--text)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Staples */
+.store-block{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.store-name{padding:12px 16px 10px;font-size:13px;font-weight:600;color:var(--acc);border-bottom:1px solid var(--border)}
+.staple-item{padding:10px 16px;border-bottom:1px solid var(--s2);font-size:13px;color:var(--t2);display:flex;justify-content:space-between;align-items:center}
+.staple-item:last-child{border-bottom:none}
+
+/* Weekly */
+.weekly-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.weekly-title{font-size:15px;font-weight:600;color:var(--text)}
+.reset-btn{background:none;border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;font-family:'Inter',sans-serif;font-size:12px;color:var(--t2);cursor:pointer}
+.check-item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.check-item:active{background:var(--s2)}
+.check-box{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box.checked{background:var(--acc);border-color:var(--acc)}
+.check-box.checked::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;display:block}
+.check-body{flex:1}
+.check-label{font-size:14px;color:var(--text);transition:color .15s}
+.check-label.done{text-decoration:line-through;color:var(--t3)}
+.check-store{font-size:11px;color:var(--t3);margin-top:1px}
+.add-row{display:flex;gap:8px;margin-top:12px}
+.add-input{flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--surf);outline:none}
+.add-input:focus{border-color:var(--t2)}
+.add-store-in{width:140px;border:1px solid var(--border);border-radius:var(--radius);padding:10px 10px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--surf);outline:none;appearance:none}
+.add-btn{background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:10px 16px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+/* Reminder items */
+.reminder-block{background:var(--surf);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin-bottom:8px}
+.reminder-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.reminder-note{font-size:12px;color:var(--t2);line-height:1.6}
+
+/* Friday prompt */
+.prompt-box{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.prompt-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:10px}
+.prompt-text{font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap;background:var(--s2);border-radius:5px;padding:12px;border:1px solid var(--border);font-family:'Inter',sans-serif}
+.copy-btn{margin-top:12px;background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:11px 20px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.copy-btn.copied{background:#1E5A52}
+.prompt-note{font-size:12px;color:var(--t3);margin-top:10px;line-height:1.6}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<nav class="site-nav"><div class="site-nav-inner">
+  <a href="./index.html">Home</a>
+  <a href="./mazeij-calendar-v2.html">Calendar</a>
+  <a href="./mazeij-spots.html">My Spots</a>
+  <a href="./mazeij-travel.html">Travel</a>
+  <a href="./mazeij-grocery.html" class="active">Grocery</a>
+  <a href="./mazeij-lists.html">My Lists</a>
+</div></nav>
+<div class="page">
+  <div class="page-title">Grocery &amp; <strong>Staples</strong></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('staples')">Staples</button>
+    <button class="tab-btn" onclick="showTab('weekly')">This Week</button>
+    <button class="tab-btn" onclick="showTab('friday')">For Claude Code</button>
+  </div>
+
+  <!-- Staples -->
+  <div class="tab-content active" id="tab-staples">
+    <div id="staples-body"></div>
+  </div>
+
+  <!-- Weekly -->
+  <div class="tab-content" id="tab-weekly">
+    <div class="weekly-hdr">
+      <div class="weekly-title">This week's list</div>
+      <button class="reset-btn" onclick="resetWeekly()">Reset</button>
+    </div>
+    <div id="weekly-items"></div>
+    <div class="add-row">
+      <input class="add-input" type="text" id="new-item" placeholder="Add item…" onkeydown="if(event.key==='Enter')addWeekly()">
+      <input class="add-store-in" type="text" id="new-store" placeholder="Store">
+      <button class="add-btn" onclick="addWeekly()">Add</button>
+    </div>
+  </div>
+
+  <!-- For Claude Code -->
+  <div class="tab-content" id="tab-friday">
+    <div class="prompt-box">
+      <div class="prompt-label">Claude Code — grocery alert integration</div>
+      <div class="prompt-text" style="font-size:13px;line-height:1.75;white-space:pre-wrap;">Build a Friday check-in alert that reads from this grocery file and notifies the user of what she needs for the week.
+
+Requirements:
+
+1. Read staples and weekly list from this file's localStorage (keys: mz-weekly). Compare against expected staples list.
+
+2. Deliver a Friday alert — determine whether to use SMS, email, or push notification. Document recurring cost and setup before implementing.
+
+3. The alert message should list this week's items by store, flag any staples not recently restocked, and prompt: "What do you need this week?"
+
+4. This HTML file is the source of truth. The alert system reads from it — it does not duplicate or replace the data.
+
+5. Test on one Friday before making it recurring. Confirm the user receives it and can act on it directly.
+
+6. Mobile and desktop: the grocery file must be fully functional on both. All tap targets minimum 44px. No horizontal scroll on mobile.</div>
+      <div class="prompt-note" style="font-size:11px;color:var(--t3);margin-top:12px;line-height:1.6;">This is a handover to Claude Code. The alert integration is out of scope for this HTML file — Claude Code handles scheduling, notification delivery, and system connection.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_WEEKLY = [];
+
+let weekly = [];
+
+function loadWeekly() {
+  try { const w = localStorage.getItem('mz-weekly'); if(w) weekly = JSON.parse(w); else weekly = JSON.parse(JSON.stringify(DEFAULT_WEEKLY)); }
+  catch(e) { weekly = JSON.parse(JSON.stringify(DEFAULT_WEEKLY)); }
+}
+function saveWeekly() { try { localStorage.setItem('mz-weekly', JSON.stringify(weekly)); } catch(e){} }
+function uid() { return 'w'+Date.now().toString(36); }
+
+function showTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const names=['staples','weekly','friday'];
+    b.classList.toggle('active', names[i]===t);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+function renderWeekly() {
+  const el = document.getElementById('weekly-items');
+  if(!weekly.length) { el.innerHTML='<div style="color:var(--t3);font-size:13px;padding:8px 0;">Nothing on the list yet.</div>'; return; }
+  el.innerHTML = weekly.map(w => `
+    <div class="check-item" onclick="toggleWeekly('${w.id}')">
+      <div class="check-box ${w.done?'checked':''}"></div>
+      <div class="check-body">
+        <div class="check-label ${w.done?'done':''}">${w.item}</div>
+        ${w.store?`<div class="check-store">${w.store}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function toggleWeekly(id) {
+  const w = weekly.find(x=>x.id===id); if(!w) return;
+  w.done = !w.done; saveWeekly(); renderWeekly();
+}
+
+function resetWeekly() {
+  if(!confirm('Clear all checks?')) return;
+  weekly.forEach(w => w.done=false); saveWeekly(); renderWeekly();
+}
+
+function addWeekly() {
+  const item = document.getElementById('new-item').value.trim();
+  if(!item) return;
+  weekly.push({id:uid(),item,store:document.getElementById('new-store').value.trim(),done:false});
+  document.getElementById('new-item').value='';
+  document.getElementById('new-store').value='';
+  saveWeekly(); renderWeekly();
+}
+
+function esc(s) { return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderStaples() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem('mz-staples')); } catch(e) {}
+  const el = document.getElementById('staples-body');
+  if (!d) { el.innerHTML = '<div style="color:var(--t3);font-size:13px;padding:8px 0;">Nothing here yet.</div>'; return; }
+  el.innerHTML = (d.stores||[]).map(s => `
+    <div class="store-block"><div class="store-name">${esc(s.store)}</div>${(s.items||[]).map(i => `<div class="staple-item">${esc(i)}</div>`).join('')}</div>`).join('') +
+    ((d.reminders||[]).length ? `<div style="margin-top:16px;"><div class="store-name" style="padding:0 0 10px;border-bottom:none;font-size:13px;">Subscriptions and prescriptions</div>${d.reminders.map(r => `<div class="reminder-block"><div class="reminder-name">${esc(r.name)}</div><div class="reminder-note">${esc(r.note)}</div></div>`).join('')}</div>` : '');
+}
+
+renderStaples(); loadWeekly(); renderWeekly();
+</script>
+</body>
+</html>

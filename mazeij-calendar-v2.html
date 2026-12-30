@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mäzeij — Planning Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:      #F5EEE2;
+  --sb:      #DDD3C4;
+  --surface: #FDFAF4;
+  --s2:      #E8DFD0;
+  --border:  #D8CFC2;
+  --text:    #2A1E14;
+  --t2:      #7A6A5A;
+  --t3:      #A89880;
+  --accent:  #A04E22;
+  --teal:    #2E6E60;
+  --blue:    #3A5F7A;
+  --gold:    #8B6914;
+  --orange:  #A04E22;
+  --red:     #8B2E2E;
+  --radius:  7px;
+  --rsm:     4px;
+}
+
+html,body { height:100%; font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); font-size:13px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+
+.app { display:grid; grid-template-columns:220px 1fr; height:100vh; overflow:hidden; }
+
+/* ── Sidebar ── */
+.sb { background:var(--sb); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; }
+.sb-top { padding:20px 16px 14px; }
+.logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--text); }
+.logo-sub { font-size:10px; color:var(--t3); letter-spacing:.06em; margin-top:2px; }
+.sb-nav { padding:10px 8px 4px; display:flex; flex-direction:column; gap:1px; }
+.snav { background:none; border:none; cursor:pointer; padding:7px 10px; border-radius:var(--rsm); font-family:'Inter',sans-serif; font-size:12px; color:var(--t2); text-align:left; font-weight:400; transition:background .12s,color .12s; }
+.snav:hover { background:rgba(0,0,0,.05); color:var(--text); }
+.snav.on { background:var(--accent); color:#fff; font-weight:500; }
+.sb-cats { padding:8px 8px 0; }
+.sb-sect { font-size:10px; color:var(--t3); padding:8px 8px 4px; }
+.cat-leg { display:flex; align-items:center; gap:7px; padding:4px 8px; border-radius:var(--rsm); cursor:default; }
+.cat-leg-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.cat-leg-name { font-size:11px; color:var(--t2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-upcoming { flex:1; overflow-y:auto; padding:0 8px 8px; }
+.upitem { padding:6px 8px; border-radius:var(--rsm); cursor:pointer; transition:background .1s; }
+.upitem:hover { background:rgba(0,0,0,.05); }
+.upitem-title { font-size:12px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.upitem-meta { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--t3); margin-top:2px; }
+.up-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.up-days { font-weight:600; }
+.up-days.urg { color:var(--red); }
+.up-days.soon { color:var(--orange); }
+.sb-bot { padding:10px 8px; border-top:1px solid var(--border); display:flex; gap:4px; flex-wrap:wrap; }
+.sbot-btn { flex:1; min-width:60px; background:none; border:1px solid var(--border); border-radius:var(--rsm); padding:6px 8px; font-family:'Inter',sans-serif; font-size:11px; color:var(--t2); cursor:pointer; font-weight:500; transition:background .12s; white-space:nowrap; }
+.sbot-btn:hover { background:rgba(0,0,0,.06); }
+
+/* ── Brain dump ── */
+.bd-btn { background:rgba(0,0,0,.08); border:none; cursor:pointer; padding:7px 10px; border-radius:var(--rsm); font-family:'Inter',sans-serif; font-size:12px; color:var(--text); text-align:left; font-weight:500; width:100%; margin-top:6px; transition:background .12s; }
+.bd-btn:hover { background:rgba(0,0,0,.14); }
+.bd-panel { max-width:560px; }
+.bd-year-label { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:300; color:var(--accent); line-height:1; margin-bottom:18px; }
+.bd-note-item { padding:12px 14px; background:var(--s2); border-radius:var(--rsm); margin-bottom:8px; position:relative; }
+.bd-note-ts { font-size:9px; color:var(--t3); margin-bottom:4px; }
+.bd-note-text { font-size:13px; color:var(--text); line-height:1.6; white-space:pre-wrap; padding-right:20px; }
+.bd-note-del { position:absolute; top:8px; right:8px; background:none; border:none; cursor:pointer; color:var(--t3); font-size:14px; line-height:1; padding:2px 4px; }
+.bd-note-del:hover { color:var(--red); }
+.bd-input-area { border-top:1px solid var(--border); padding:16px 24px 20px; }
+.bd-ta { width:100%; border:1px solid var(--border); border-radius:var(--rsm); padding:10px 12px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); resize:none; min-height:80px; outline:none; background:#FAF8F4; line-height:1.6; }
+.bd-ta:focus { border-color:var(--t3); }
+.bd-ta::placeholder { color:var(--t3); }
+.bd-save { margin-top:6px; background:var(--accent); color:#fff; border:none; border-radius:var(--rsm); padding:7px 14px; font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; }
+.bd-save:hover { opacity:.85; }
+.bd-notes-body { padding:16px 24px 4px; max-height:360px; overflow-y:auto; }
+
+/* ── Main ── */
+.main { display:flex; flex-direction:column; overflow:hidden; }
+.cal-hdr { padding:14px 22px 12px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); background:var(--surface); flex-wrap:wrap; }
+.period-lbl { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; color:var(--text); min-width:180px; }
+.period-lbl .yr { color:var(--t3); font-weight:300; }
+.nav-arrow { background:none; border:none; cursor:pointer; padding:3px 8px; border-radius:var(--rsm); color:var(--t2); font-size:18px; line-height:1; transition:background .1s; }
+.nav-arrow:hover { background:var(--s2); }
+.today-btn { background:none; border:1px solid var(--border); border-radius:var(--rsm); padding:5px 10px; font-family:'Inter',sans-serif; font-size:11px; color:var(--t2); cursor:pointer; font-weight:500; }
+.today-btn:hover { background:var(--s2); }
+.hdr-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.add-btn { background:var(--accent); color:#fff; border:none; border-radius:var(--rsm); padding:7px 14px; font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; transition:opacity .12s; }
+.add-btn:hover { opacity:.85; }
+.cal-body { flex:1; overflow-y:auto; padding:18px 22px; }
+
+/* ── Annual view ── */
+.annual-year { font-family:'Cormorant Garamond',serif; font-size:52px; font-weight:300; color:var(--accent); letter-spacing:-.01em; line-height:1; margin-bottom:20px; }
+.fi,.fs,.fta,.note-ta,.cat-name-in { background:#FAF8F4; }
+.annual-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.mm { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 10px; }
+.mm:hover { border-color:var(--t3); }
+.mm-name { font-family:'Cormorant Garamond',serif; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px; cursor:pointer; }
+.mm-name:hover { color:var(--accent); }
+.mm-grid { display:grid; grid-template-columns:repeat(7,1fr); }
+.mm-wday { font-size:8px; text-align:center; color:var(--t3); padding-bottom:3px; font-weight:500; }
+.mm-dc { text-align:center; padding:1px 0; cursor:pointer; }
+.mm-dc:hover .mm-dn { background:var(--s2); border-radius:2px; }
+.mm-dn { font-size:9px; color:var(--t2); line-height:1.5; }
+.mm-dc.other .mm-dn { color:var(--t3); }
+.mm-dc.today .mm-dn { background:var(--accent); color:#fff; border-radius:50%; width:14px; height:14px; display:flex; align-items:center; justify-content:center; margin:0 auto; font-weight:600; }
+.mm-dots { display:flex; justify-content:center; gap:1px; min-height:5px; }
+.mm-dot { width:4px; height:4px; border-radius:50%; }
+
+/* ── Month grid ── */
+.month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.mg-wday { background:var(--surface); padding:7px 8px; font-size:10px; font-weight:500; color:var(--t3); text-align:center; }
+.day-cell { background:var(--surface); min-height:100px; padding:7px; cursor:pointer; transition:background .1s; }
+.day-cell:hover { background:#FDFCFA; }
+.day-cell.other { background:var(--bg); }
+.day-num { font-size:11px; font-weight:500; color:var(--t2); width:22px; height:22px; display:flex; align-items:center; justify-content:center; border-radius:50%; margin-bottom:4px; }
+.day-cell.today .day-num { background:var(--accent); color:#fff; font-weight:600; }
+.day-cell.other .day-num { color:var(--t3); }
+.day-chips { display:flex; flex-direction:column; gap:2px; }
+
+/* ── Week view ── */
+.week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; }
+.week-col { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); display:flex; flex-direction:column; min-height:420px; }
+.wc-hdr { padding:12px 10px 10px; border-bottom:1px solid var(--border); }
+.wc-dname { font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--t3); font-weight:600; margin-bottom:3px; }
+.wc-dnum { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:300; color:var(--text); line-height:1; }
+.week-col.today-col .wc-dnum { color:var(--accent); font-weight:400; }
+.wc-events { flex:1; padding:7px; display:flex; flex-direction:column; gap:5px; }
+.wc-event { padding:7px 8px; border-radius:var(--rsm); cursor:pointer; transition:opacity .12s; border-left:2.5px solid; }
+.wc-event:hover { opacity:.78; }
+.wc-etitle { font-size:11px; font-weight:500; margin-bottom:1px; }
+.wc-esub { font-size:9px; color:var(--t3); }
+.wc-add { padding:7px; border-top:1px solid var(--border); }
+.wc-add-btn { width:100%; background:none; border:1px dashed var(--border); border-radius:var(--rsm); padding:5px; font-size:10px; color:var(--t3); cursor:pointer; font-family:'Inter',sans-serif; }
+.wc-add-btn:hover { border-color:var(--t3); color:var(--t2); }
+
+/* ── Event chip (month grid) ── */
+.echip { padding:2px 5px 2px 4px; border-radius:0 3px 3px 0; font-size:10px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; line-height:1.5; border-left:2.5px solid; }
+.echip.urg-outline { outline:1.5px solid var(--red); }
+.echip.soon-outline { outline:1.5px solid var(--orange); }
+.more-chips { font-size:9px; color:var(--t3); padding:1px 3px; }
+
+/* ── Overlays ── */
+.overlay { position:fixed; inset:0; background:rgba(26,25,23,.3); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; }
+.overlay.open { display:flex; }
+.panel { background:var(--surface); border-radius:var(--radius); width:100%; max-width:520px; max-height:92vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.14); position:relative; }
+.panel-lg { max-width:680px; }
+.pclose { position:absolute; top:14px; right:14px; background:none; border:none; cursor:pointer; font-size:20px; color:var(--t3); line-height:1; padding:2px; z-index:2; }
+.panel-hdr { padding:22px 24px 14px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--surface); z-index:1; }
+.panel-cat { font-size:10px; font-weight:600; letter-spacing:.07em; margin-bottom:6px; }
+.panel-title { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; color:var(--text); line-height:1.2; margin-bottom:10px; padding-right:24px; }
+.panel-deadline { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--t2); font-weight:500; }
+.dbadge { padding:2px 7px; border-radius:3px; font-size:10px; font-weight:700; }
+.dbadge.urg { background:#F2D8D5; color:var(--red); }
+.dbadge.soon { background:#F5E5D5; color:var(--orange); }
+.panel-body { padding:18px 24px 0; }
+.pfield { margin-bottom:16px; }
+.pflabel { font-size:10px; color:var(--t3); margin-bottom:5px; letter-spacing:.04em; font-weight:500; }
+.pfval { font-size:13px; color:var(--text); line-height:1.6; }
+.pfval a { color:var(--accent); text-decoration:none; }
+.pfval a:hover { text-decoration:underline; }
+
+/* ── Notes section ── */
+.notes-sec { padding:16px 24px 18px; border-top:1px solid var(--border); }
+.notes-lbl { font-size:10px; color:var(--t3); margin-bottom:10px; font-weight:500; }
+.note-item { margin-bottom:8px; padding:10px 12px; background:var(--s2); border-radius:var(--rsm); }
+.note-ts { font-size:9px; color:var(--t3); margin-bottom:3px; }
+.note-text { font-size:13px; color:var(--text); line-height:1.6; white-space:pre-wrap; }
+.note-ta { width:100%; border:1px solid var(--border); border-radius:var(--rsm); padding:9px 11px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); resize:none; min-height:72px; outline:none; background:var(--surface); line-height:1.6; margin-top:8px; }
+.note-ta:focus { border-color:var(--t3); }
+.note-ta::placeholder { color:var(--t3); }
+.note-save { margin-top:5px; background:var(--text); color:#fff; border:none; border-radius:var(--rsm); padding:6px 13px; font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; }
+.note-save:hover { opacity:.82; }
+.panel-foot { padding:14px 24px 20px; display:flex; gap:7px; justify-content:space-between; }
+.foot-btn { background:none; border:1px solid var(--border); border-radius:var(--rsm); padding:6px 13px; font-family:'Inter',sans-serif; font-size:12px; color:var(--t2); cursor:pointer; font-weight:500; }
+.foot-btn:hover { background:var(--s2); }
+.foot-btn.danger { color:var(--red); border-color:#E0CACA; }
+.foot-btn.danger:hover { background:#F2D8D5; }
+
+/* ── Modal shared ── */
+.modal-hdr { padding:20px 22px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; }
+.modal-body { padding:18px 22px; display:flex; flex-direction:column; gap:13px; }
+.modal-foot { padding:0 22px 20px; display:flex; gap:7px; justify-content:flex-end; }
+.fg { display:flex; flex-direction:column; gap:5px; }
+.fl { font-size:10px; font-weight:600; color:var(--t2); }
+.fi,.fs,.fta { border:1px solid var(--border); border-radius:var(--rsm); padding:8px 11px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); background:var(--surface); outline:none; width:100%; }
+.fi:focus,.fs:focus,.fta:focus { border-color:var(--t3); }
+.fs { appearance:none; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%23B0A89E'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
+.fta { resize:vertical; min-height:76px; line-height:1.6; }
+.btn-cancel { background:none; border:1px solid var(--border); border-radius:var(--rsm); padding:7px 15px; font-family:'Inter',sans-serif; font-size:12px; color:var(--t2); cursor:pointer; font-weight:500; }
+.btn-save { background:var(--accent); color:#fff; border:none; border-radius:var(--rsm); padding:7px 15px; font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; }
+.btn-save:hover { opacity:.88; }
+.fhint { font-size:10px; color:var(--t3); margin-top:2px; }
+
+/* ── CSV Import modal ── */
+.csv-preview-table { width:100%; border-collapse:collapse; font-size:11px; margin-top:8px; overflow-x:auto; display:block; }
+.csv-preview-table th { background:var(--s2); padding:5px 8px; text-align:left; font-weight:600; color:var(--t2); border:1px solid var(--border); }
+.csv-preview-table td { padding:4px 8px; border:1px solid var(--border); color:var(--text); white-space:nowrap; max-width:160px; overflow:hidden; text-overflow:ellipsis; }
+.mapping-row { display:flex; align-items:center; gap:8px; font-size:12px; padding:4px 0; }
+.mapping-label { width:120px; flex-shrink:0; color:var(--t2); font-weight:500; }
+.dup-warning { background:#F2D8D5; border:1px solid #EDCFCE; border-radius:var(--rsm); padding:8px 12px; font-size:12px; color:var(--red); margin-top:8px; }
+
+/* ── Settings ── */
+.cat-editor-row { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--s2); }
+.cat-color-in { width:28px; height:28px; border-radius:var(--rsm); border:1px solid var(--border); cursor:pointer; padding:2px; }
+.cat-name-in { flex:1; border:1px solid var(--border); border-radius:var(--rsm); padding:6px 9px; font-family:'Inter',sans-serif; font-size:12px; color:var(--text); outline:none; background:var(--surface); }
+.cat-name-in:focus { border-color:var(--t3); }
+.cat-del { background:none; border:none; cursor:pointer; color:var(--t3); font-size:16px; padding:2px 4px; line-height:1; }
+.cat-del:hover { color:var(--red); }
+.add-cat-btn { background:none; border:1px dashed var(--border); border-radius:var(--rsm); padding:7px 12px; font-family:'Inter',sans-serif; font-size:12px; color:var(--t2); cursor:pointer; width:100%; margin-top:8px; }
+.add-cat-btn:hover { border-color:var(--t3); }
+.settings-section { margin-bottom:18px; }
+.settings-sect-title { font-size:12px; font-weight:600; color:var(--t2); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.data-btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+.data-btn { background:none; border:1px solid var(--border); border-radius:var(--rsm); padding:7px 13px; font-family:'Inter',sans-serif; font-size:12px; color:var(--t2); cursor:pointer; font-weight:500; }
+.data-btn:hover { background:var(--s2); }
+.settings-note { font-size:12px; color:var(--t2); line-height:1.6; background:var(--s2); border-radius:var(--rsm); padding:10px 12px; }
+
+/* ── Responsive ── */
+@media (max-width:1100px) { .annual-grid { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:860px)  { .annual-grid { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:780px)  {
+  .app { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  .sb { flex-direction:row; height:auto; border-right:none; border-bottom:1px solid var(--border); }
+  .sb-top { border-right:1px solid var(--border); padding:10px 14px; }
+  .sb-nav { flex-direction:row; }
+  .sb-cats,.sb-upcoming { display:none; }
+  .sb-bot { padding:8px 10px; }
+  .week-grid { grid-template-columns:repeat(3,1fr); }
+  .annual-grid { grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width:480px) {
+  .week-grid { grid-template-columns:1fr 1fr; }
+  .annual-grid { grid-template-columns:1fr 1fr; }
+  .cal-hdr { gap:6px; }
+  .period-lbl { font-size:20px; min-width:140px; }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+.empty-msg { font-size:11px; color:var(--t3); font-style:italic; padding:4px 0; }
+
+    /* ── Sidebar: warm earth palette ── */
+    .sb { background:#DDD3C4; border-right:1px solid var(--border); border-left:4px solid #A04E22; }
+    .logo { color:var(--text); }
+    .logo-sub { color:var(--t3); }
+    .snav { color:var(--t2); }
+    .snav:hover { background:rgba(42,30,20,.06); color:var(--text); }
+    .snav.on { background:var(--accent); color:#fff; font-weight:500; }
+    .bd-btn { background:rgba(160,78,34,.08); color:#A04E22; border:1px solid rgba(160,78,34,.22); font-weight:500; }
+    .bd-btn:hover { background:rgba(160,78,34,.15); }
+    .sb-sect { color:#A04E22; font-weight:600; letter-spacing:.05em; }
+    .cat-leg-name { color:var(--t2); }
+    .upitem:hover { background:rgba(42,30,20,.05); }
+    .upitem-title { color:var(--text); }
+    .upitem-meta { color:var(--t3); }
+    .up-days.urg  { color:var(--red); }
+    .up-days.soon { color:var(--orange); }
+    .sb-bot { border-top:1px solid var(--border); }
+    .sbot-btn { border:1px solid var(--border); color:var(--t2); background:var(--surface); }
+    .sbot-btn:hover { background:var(--s2); color:var(--text); }
+    @media (max-width:780px) { .sb { border-left:none; border-top:4px solid #A04E22; border-bottom:1px solid var(--border); } }
+
+    /* ── Month grid weekday headers: warm earth tint ── */
+    .mg-wday { background:rgba(160,78,34,.09); color:#A04E22; font-weight:600; }
+
+    /* ── Annual view: sienna top stripe on each mini-month ── */
+    .mm { border-top:3px solid var(--accent); }
+    .mm-name:hover { color:var(--accent); }
+
+    /* ── Week view: warm brown day labels, sienna today stripe ── */
+    .wc-dname { color:#A04E22; opacity:1; font-weight:600; }
+    .week-col.today-col { border-top:3px solid var(--accent); }
+
+    /* ── Annual year sub-label ── */
+    .annual-year { margin-bottom:6px; }
+    .annual-sublabel { font-family:'Inter',sans-serif; font-size:11px; font-weight:500; color:#A04E22; letter-spacing:.08em; margin-bottom:18px; }
+    .ov-wrap { max-width:720px; }
+    .ov-hdr { margin-bottom:28px; }
+    .ov-today { font-size:11px; color:var(--t3); letter-spacing:.06em; font-weight:500; margin-bottom:5px; }
+    .ov-headline { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:300; color:var(--text); line-height:1.15; }
+    .ov-headline strong { font-weight:600; color:var(--accent); }
+    .ov-section { margin-bottom:28px; }
+    .ov-sect-hdr { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; padding-bottom:7px; border-bottom:1px solid var(--border); }
+    .ov-sect-name { font-size:11px; font-weight:700; color:var(--t2); letter-spacing:.07em; text-transform:uppercase; }
+    .ov-sect-count { font-size:10px; color:var(--t3); }
+    .ov-cards { display:flex; flex-direction:column; gap:6px; }
+    .ov-card { background:var(--surface); border:1px solid var(--border); border-left:4px solid; border-radius:0 6px 6px 0; padding:12px 14px; cursor:pointer; display:flex; align-items:flex-start; gap:14px; transition:opacity .12s; }
+    .ov-card:hover { opacity:.8; }
+    .ov-card-date { flex-shrink:0; text-align:center; width:34px; padding-top:2px; }
+    .ov-date-day { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:300; line-height:1; color:var(--text); }
+    .ov-date-mo { font-size:9px; color:var(--t3); font-weight:600; letter-spacing:.05em; }
+    .ov-card-body { flex:1; min-width:0; }
+    .ov-card-cat { font-size:10px; font-weight:600; letter-spacing:.05em; margin-bottom:3px; }
+    .ov-card-title { font-size:13px; font-weight:500; color:var(--text); margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ov-card-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .ov-badge { font-size:9px; font-weight:700; padding:2px 6px; border-radius:3px; }
+    .ov-badge.overdue { background:#EDD0CC; color:#7A2828; }
+    .ov-badge.urg  { background:#F2D8D5; color:var(--red); }
+    .ov-badge.soon { background:#F5E5D5; color:var(--orange); }
+    .ov-desc { font-size:11px; color:var(--t3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:380px; }
+    .ov-empty { font-size:12px; color:var(--t3); font-style:italic; padding:6px 0; }
+
+    /* ── My Priorities view ── */
+    .cal-body:has(.pv-wrap) { padding:0; overflow:hidden; }
+    .pv-wrap { display:flex; height:100%; overflow:hidden; }
+    .pv-daynav { width:112px; flex-shrink:0; background:var(--s2); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:12px 8px; gap:1px; overflow-y:auto; }
+    .pv-nav-lbl { font-size:9px; font-weight:700; color:#A04E22; letter-spacing:.08em; padding:6px 8px 4px; }
+    .pv-dayitem { padding:8px 10px; border-radius:var(--rsm); cursor:pointer; transition:background .12s; }
+    .pv-dayitem:hover { background:rgba(160,78,34,.08); }
+    .pv-dayitem.pv-active { background:#A04E22; }
+    .pv-dayitem.pv-today { border-left:2px solid #A04E22; padding-left:8px; }
+    .pv-dayitem.pv-active.pv-today { border-left-color:rgba(255,255,255,.4); }
+    .pv-di-name { font-size:11px; font-weight:500; color:var(--t2); line-height:1.2; }
+    .pv-di-date { font-size:9px; color:var(--t3); margin-top:1px; }
+    .pv-di-count { font-size:9px; font-weight:600; color:#A04E22; margin-top:2px; }
+    .pv-dayitem.pv-active .pv-di-name,
+    .pv-dayitem.pv-active .pv-di-date { color:rgba(255,255,255,.85); }
+    .pv-dayitem.pv-active .pv-di-count { color:rgba(255,255,255,.75); }
+    .pv-sep { height:1px; background:var(--border); margin:8px 6px; }
+
+    .pv-tasks-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+    .pv-tasks-hdr { padding:14px 20px 12px; display:flex; align-items:flex-start; justify-content:space-between; border-bottom:1px solid var(--border); flex-shrink:0; }
+    .pv-tasks-hdr-left { flex:1; }
+    .pv-tasks-title { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:600; color:var(--text); line-height:1.1; }
+    .pv-tasks-sub { font-size:10px; color:var(--t3); margin-top:3px; }
+    .pv-add-btn { background:#A04E22; color:#fff; border:none; border-radius:var(--rsm); padding:7px 13px; font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; flex-shrink:0; margin-top:2px; }
+    .pv-add-btn:hover { opacity:.85; }
+
+    .pv-tasks-body { flex:1; overflow-y:auto; padding:14px 20px; }
+    .pv-task { display:flex; align-items:flex-start; gap:10px; padding:11px 13px; background:var(--surface); border:1px solid var(--border); border-radius:var(--rsm); margin-bottom:6px; transition:opacity .15s; position:relative; }
+    .pv-task.pv-done { opacity:.42; }
+    .pv-check { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-top:1px; transition:background .12s, border-color .12s; }
+    .pv-check:hover { border-color:#A04E22; }
+    .pv-check.pv-checked { background:#A04E22; border-color:#A04E22; }
+    .pv-check.pv-checked::after { content:''; width:5px; height:5px; border-radius:50%; background:#fff; display:block; }
+    .pv-task-body { flex:1; min-width:0; }
+    .pv-task-title { font-size:13px; font-weight:500; color:var(--text); margin-bottom:4px; }
+    .pv-task.pv-done .pv-task-title { text-decoration:line-through; color:var(--t3); }
+    .pv-task-meta { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .pv-cat-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .pv-cat-name { font-size:10px; color:var(--t3); }
+    .pv-task-link { font-size:10px; color:#A04E22; text-decoration:none; }
+    .pv-task-link:hover { text-decoration:underline; }
+    .pv-task-note { font-size:11px; color:var(--t2); margin-top:5px; line-height:1.55; white-space:pre-wrap; }
+    .pv-task-actions { display:flex; gap:4px; opacity:0; transition:opacity .12s; margin-top:2px; }
+    .pv-task:hover .pv-task-actions { opacity:1; }
+    .pv-task-act { background:none; border:1px solid var(--border); border-radius:var(--rsm); padding:3px 8px; font-size:10px; color:var(--t2); cursor:pointer; font-family:'Inter',sans-serif; }
+    .pv-task-act:hover { background:var(--s2); }
+    .pv-task-act.del:hover { color:var(--red); border-color:#E0CACA; }
+    .pv-empty-state { text-align:center; padding:40px 20px; }
+    .pv-empty-icon { font-size:28px; margin-bottom:10px; opacity:.4; }
+    .pv-empty-msg { font-size:12px; color:var(--t3); line-height:1.6; }
+
+    @media (max-width:600px) {
+      .pv-wrap { flex-direction:column; }
+      .pv-daynav { width:100%; flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:8px; gap:4px; border-right:none; border-bottom:1px solid var(--border); }
+      .pv-dayitem { flex-shrink:0; min-width:56px; text-align:center; }
+      .pv-dayitem.pv-today { border-left:none; border-top:2px solid #A04E22; padding-top:6px; }
+    }
+  
+/* Suite nav bar (same as the other tools) */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.app{flex:1;min-height:0;height:auto}
+.site-nav{background:#2A1E14;padding:env(safe-area-inset-top,0) 0 0;flex-shrink:0;z-index:50}
+.site-nav-inner{display:flex;gap:2px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.site-nav a{color:rgba(255,255,255,.60);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;font-weight:500;font-family:'Inter',sans-serif}
+.site-nav a.active{background:#A04E22;color:#fff}
+/* Phone: one slim row of views that swipes, nothing off the screen */
+@media (max-width:780px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .sb{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;align-items:center;min-width:0;border-top:none}
+  .sb-top{display:none}
+  .sb-nav{padding:6px 8px;gap:4px;flex-shrink:0;align-items:center}
+  .snav,.bd-btn,.sbot-btn{white-space:nowrap;min-height:44px;width:auto;margin-top:0;padding:0 12px;font-size:13px}
+  .sb-bot{flex-wrap:nowrap;flex-shrink:0;border-top:none;padding:6px 8px 6px 0}
+  .main{min-width:0;min-height:0}
+  .cal-hdr{padding:10px 14px}
+  .nav-arrow,.today-btn,.cal-hdr .add-btn{min-height:44px}
+  .nav-arrow{min-width:40px}
+  .cal-body{padding-left:14px;padding-right:14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+  .cal-body:has(.pv-wrap){padding:0}
+  .ov-card-title{white-space:normal}
+}
+@media (max-width:480px){
+  .period-lbl{min-width:0;flex:1;text-align:center}
+  .hdr-right{width:100%;margin-left:0}
+  .hdr-right .add-btn{width:100%}
+  .week-grid{grid-template-columns:minmax(0,1fr)}
+  .week-col{min-height:0}
+  .wc-etitle{font-size:13px}
+  .mg-wday{padding:7px 2px}
+  .month-grid .echip{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:9px;line-height:1.2;padding:3px 2px 3px 4px}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Planning Suite"><div class="site-nav-inner">
+  <a href="./index.html">Home</a>
+  <a href="./mazeij-calendar-v2.html" class="active" aria-current="page">Calendar</a>
+  <a href="./mazeij-spots.html">My Spots</a>
+  <a href="./mazeij-travel.html">Travel</a>
+  <a href="./mazeij-grocery.html">Grocery</a>
+  <a href="./mazeij-lists.html">My Lists</a>
+</div></nav>
+<div class="app">
+  <aside class="sb">
+    <div class="sb-top">
+      <div class="logo">Mäzeij</div>
+      <div class="logo-sub">Planning Calendar</div>
+    </div>
+    <nav class="sb-nav">
+      <button class="snav on" id="snav-overview"    onclick="setView('overview')">Overview</button>
+      <button class="snav" id="snav-priorities" onclick="setView('priorities')">My Priorities</button>
+      <button class="snav" id="snav-annual"     onclick="setView('annual')">Annual</button>
+      <button class="snav" id="snav-month"      onclick="setView('month')">Monthly</button>
+      <button class="snav" id="snav-week"       onclick="setView('week')">Weekly</button>
+      <button class="bd-btn" onclick="openBrainDump()">Brain dump</button>
+    </nav>
+    <div class="sb-cats">
+      <div class="sb-sect">Categories</div>
+      <div id="cat-legend"></div>
+    </div>
+    <div class="sb-upcoming">
+      <div class="sb-sect">Next 30 days</div>
+      <div id="upcoming-list"></div>
+    </div>
+    <div class="sb-bot">
+      <button class="sbot-btn" onclick="openSettings()">Settings</button>
+      <button class="sbot-btn" onclick="doExportJson()">Export</button>
+      <button class="sbot-btn" onclick="openCsvImport()">Import</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="cal-hdr">
+      <button class="nav-arrow" onclick="prevPeriod()">&#8249;</button>
+      <div class="period-lbl" id="period-lbl"></div>
+      <button class="nav-arrow" onclick="nextPeriod()">&#8250;</button>
+      <button class="today-btn" onclick="goToToday()">Today</button>
+      <div class="hdr-right">
+        <button class="add-btn" onclick="openAddModal()">+ Add entry</button>
+      </div>
+    </div>
+    <div class="cal-body" id="cal-body"></div>
+  </main>
+</div>
+
+<!-- Detail panel -->
+<div class="overlay" id="detail-ov" onclick="bgClick(event,'detail-ov',closeDetail)">
+  <div class="panel">
+    <button class="pclose" onclick="closeDetail()">&#215;</button>
+    <div class="panel-hdr">
+      <div class="panel-cat" id="d-cat"></div>
+      <div class="panel-title" id="d-title"></div>
+      <div class="panel-deadline" id="d-deadline"></div>
+    </div>
+    <div class="panel-body">
+      <div class="pfield" id="d-desc-w"><div class="pflabel">What they fund</div><div class="pfval" id="d-desc"></div></div>
+      <div class="pfield" id="d-link-w"><div class="pflabel">Link</div><div class="pfval" id="d-link"></div></div>
+    </div>
+    <div class="notes-sec">
+      <div class="notes-lbl">Notes</div>
+      <div id="notes-list"></div>
+      <textarea class="note-ta" id="note-input" placeholder="Add a thought…"></textarea>
+      <button class="note-save" onclick="saveNote()">Save note</button>
+    </div>
+    <div class="panel-foot">
+      <button class="foot-btn danger" onclick="deleteEntry()">Delete</button>
+      <button class="foot-btn" onclick="openEditModal()">Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit modal -->
+<div class="overlay" id="modal-ov" onclick="bgClick(event,'modal-ov',closeModal)">
+  <div class="panel">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-title">New entry</div>
+      <button class="pclose" style="position:relative;top:auto;right:auto;" onclick="closeModal()">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="eid">
+      <div class="fg"><label class="fl">Title</label><input class="fi" type="text" id="f-title" placeholder="Entry name"></div>
+      <div class="fg"><label class="fl">Category</label><select class="fs" id="f-cat"></select></div>
+      <div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="f-date"></div>
+      <div class="fg"><label class="fl">Description</label><textarea class="fta" id="f-desc" placeholder="What they fund, event focus, or details…"></textarea></div>
+      <div class="fg"><label class="fl">Link</label><input class="fi" type="url" id="f-link" placeholder="https://…"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEntry()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Import modal -->
+<div class="overlay" id="csv-ov" onclick="bgClick(event,'csv-ov',closeCsvImport)">
+  <div class="panel panel-lg">
+    <div class="modal-hdr">
+      <div class="modal-title">Import CSV</div>
+      <button class="pclose" style="position:relative;top:auto;right:auto;" onclick="closeCsvImport()">&#215;</button>
+    </div>
+    <div class="modal-body" id="csv-body">
+      <p style="font-size:13px;color:var(--t2);line-height:1.6;">Select a CSV file to import. Map your columns to calendar fields in the next step.</p>
+      <input type="file" id="csv-file-in" accept=".csv" onchange="handleCsvFile(this)">
+    </div>
+    <div class="modal-foot" id="csv-foot" style="display:none;">
+      <button class="btn-cancel" onclick="closeCsvImport()">Cancel</button>
+      <button class="btn-save" id="csv-import-btn" onclick="executeCsvImport()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task add/edit modal -->
+<div class="overlay" id="task-ov" onclick="bgClick(event,'task-ov',closeTaskModal)">
+  <div class="panel">
+    <div class="modal-hdr">
+      <div class="modal-title" id="task-modal-title">New task</div>
+      <button class="pclose" style="position:relative;top:auto;right:auto;" onclick="closeTaskModal()">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="task-eid">
+      <div class="fg"><label class="fl">Task</label><input class="fi" type="text" id="task-title" placeholder="What needs to get done?"></div>
+      <div class="fg"><label class="fl">Category</label><select class="fs" id="task-cat"></select></div>
+      <div class="fg">
+        <label class="fl">Date</label>
+        <input class="fi" type="date" id="task-date">
+        <div class="fhint">Leave blank to keep this in Ongoing.</div>
+      </div>
+      <div class="fg"><label class="fl">Note</label><textarea class="fta" id="task-note" placeholder="Optional context or details…" style="min-height:60px;"></textarea></div>
+      <div class="fg"><label class="fl">Link</label><input class="fi" type="url" id="task-link" placeholder="https://…"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeTaskModal()">Cancel</button>
+      <button class="btn-save" onclick="saveTask()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Brain dump panel -->
+<div class="overlay" id="bd-ov" onclick="bgClick(event,'bd-ov',closeBrainDump)">
+  <div class="panel bd-panel">
+    <button class="pclose" onclick="closeBrainDump()">&#215;</button>
+    <div class="panel-hdr">
+      <div class="bd-year-label">Brain dump</div>
+      <p style="font-size:12px;color:var(--t2);line-height:1.5;">Free-form thoughts — not tied to any entry. Add anything on your mind.</p>
+    </div>
+    <div class="bd-notes-body" id="bd-notes-list"></div>
+    <div class="bd-input-area">
+      <textarea class="bd-ta" id="bd-input" placeholder="What's on your mind?"></textarea>
+      <button class="bd-save" onclick="saveBdNote()">Save thought</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="overlay" id="set-ov" onclick="bgClick(event,'set-ov',closeSettings)">
+  <div class="panel">
+    <div class="modal-hdr">
+      <div class="modal-title">Settings</div>
+      <button class="pclose" style="position:relative;top:auto;right:auto;" onclick="closeSettings()">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <div class="settings-sect-title">Data and backups</div>
+        <p class="settings-note">To sync between devices: export your data as JSON, save the file to iCloud Drive, Dropbox, or any shared folder, and import it on your other device. Your calendar data is never sent anywhere automatically.</p>
+        <div class="data-btn-row" style="margin-top:12px;">
+          <button class="data-btn" onclick="doExportJson()">Export JSON backup</button>
+          <button class="data-btn" onclick="doExportCsv()">Export CSV</button>
+          <button class="data-btn" onclick="doExportIcs()">Export ICS</button>
+          <button class="data-btn" onclick="document.getElementById('json-restore-in').click()">Restore from JSON</button>
+          <button class="data-btn" onclick="document.getElementById('ics-import-in').click()">Import ICS</button>
+        </div>
+        <input type="file" id="json-restore-in" accept=".json" style="display:none;" onchange="restoreFromJson(this)">
+        <input type="file" id="ics-import-in"   accept=".ics"  style="display:none;" onchange="importFromIcs(this)">
+      </div>
+      <div class="settings-section">
+        <div class="settings-sect-title">Categories</div>
+        <div id="cat-editor"></div>
+        <button class="add-cat-btn" onclick="addCategory()">+ Add category</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+      <button class="btn-save" onclick="saveSettings()">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ────────────────────────────────────────────────────────────────
+const MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+const DAYS7  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS1  = ['S','M','T','W','T','F','S'];
+
+// ── Default categories ────────────────────────────────────────────────────────
+const DEFAULT_CATS = [
+  { id:'grants',      name:'Grants and funding',           color:'#2E6E60' },
+  { id:'conferences', name:'Conferences and speaking',     color:'#3A5F7A' },
+  { id:'linkedin',    name:'LinkedIn and visibility',      color:'#8B6914' },
+  { id:'opeds',       name:'Op-eds and editorial',         color:'#A04E22' },
+  { id:'venture',     name:'Venture development',          color:'#8B2E2E' },
+  { id:'planning',    name:'Business planning',            color:'#1E5A52' },
+  { id:'writing',     name:'Personal writing',             color:'#7A5A10' },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let events  = [];
+let cats    = JSON.parse(JSON.stringify(DEFAULT_CATS));
+let bdNotes = [];
+let tasks   = [];
+let pvDay   = null; // null = today's date string, 'ongoing' = no-date tasks
+let view   = 'overview';
+let navDt  = new Date();
+let activeId  = null;
+let csvState  = null; // { rows, headers, mappings }
+
+// ── Color utils ───────────────────────────────────────────────────────────────
+function hexToBg(hex) {
+  if (!hex || hex.length < 7) return 'rgba(100,100,100,.08)';
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},0.17)`;
+}
+function getCat(id) { return cats.find(c => c.id === id) || { name:'Uncategorized', color:'#B0A89E' }; }
+function catColor(id) { return getCat(id).color; }
+function catBg(id)    { return hexToBg(catColor(id)); }
+function catName(id)  { return getCat(id).name; }
+
+// ── Local storage ─────────────────────────────────────────────────────────────
+function loadLocal() {
+  try {
+    const ev = localStorage.getItem('mz-events'); if (ev) events  = JSON.parse(ev);
+    const ct = localStorage.getItem('mz-cats');   if (ct) cats    = JSON.parse(ct);
+    const bd = localStorage.getItem('mz-bd');     if (bd) bdNotes = JSON.parse(bd);
+    const tk = localStorage.getItem('mz-tasks');  if (tk) tasks   = JSON.parse(tk);
+  } catch(e) { events = []; cats = JSON.parse(JSON.stringify(DEFAULT_CATS)); bdNotes = []; tasks = []; }
+}
+function saveLocal() {
+  try {
+    localStorage.setItem('mz-events', JSON.stringify(events));
+    localStorage.setItem('mz-cats',   JSON.stringify(cats));
+    localStorage.setItem('mz-bd',     JSON.stringify(bdNotes));
+    localStorage.setItem('mz-tasks',  JSON.stringify(tasks));
+  } catch(e) {}
+}
+
+// ── Export / Import ───────────────────────────────────────────────────────────
+function downloadFile(content, name, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function doExportJson() {
+  const payload = { app:'Mazeij Planning Calendar', version:2, exported:new Date().toISOString(), categories:cats, events, tasks, brainDump:bdNotes };
+  downloadFile(JSON.stringify(payload, null, 2), `mazeij-backup-${dateStamp()}.json`, 'application/json');
+}
+
+function doExportCsv() {
+  const header = ['id','title','category','date','description','link','notes'];
+  const rows = events.map(ev => [
+    ev.id, csvEsc(ev.title), csvEsc(ev.category), ev.date,
+    csvEsc(ev.description||''), csvEsc(ev.link||''),
+    csvEsc((ev.notes||[]).map(n => `[${n.ts}] ${n.text}`).join(' | '))
+  ].join(','));
+  downloadFile([header.join(','), ...rows].join('\n'), `mazeij-export-${dateStamp()}.csv`, 'text/csv');
+}
+
+function csvEsc(s) { return s && /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : (s||''); }
+function dateStamp() { return new Date().toISOString().slice(0,10); }
+
+function doExportIcs() {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Mazeij Planning Calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:Mazeij Planning Calendar',
+  ];
+  events.forEach(ev => {
+    const cat = getCat(ev.category);
+    const ds = ev.date.replace(/-/g,'');
+    const d = parseDate(ev.date); d.setDate(d.getDate()+1);
+    const de = toDS(d.getFullYear(),d.getMonth(),d.getDate()).replace(/-/g,'');
+    const stamp = new Date().toISOString().replace(/[-:.]/g,'').slice(0,15)+'Z';
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${ev.id}@mazeij-calendar`);
+    lines.push(`DTSTART;VALUE=DATE:${ds}`);
+    lines.push(`DTEND;VALUE=DATE:${de}`);
+    lines.push(`DTSTAMP:${stamp}`);
+    lines.push(`SUMMARY:${icsEsc(ev.title)}`);
+    if (ev.description) lines.push(`DESCRIPTION:${icsEsc(ev.description)}`);
+    if (ev.link)        lines.push(`URL:${ev.link}`);
+    lines.push(`CATEGORIES:${icsEsc(cat.name.toUpperCase())}`);
+    lines.push('STATUS:CONFIRMED');
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  downloadFile(lines.join('\r\n'), `mazeij-export-${dateStamp()}.ics`, 'text/calendar');
+}
+
+function icsEsc(s) {
+  return (s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+}
+
+function icsUnescape(s) {
+  return (s||'').replace(/\\n/g,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
+}
+
+function importFromIcs(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      // Unfold ICS line continuations
+      const unfolded = e.target.result.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'');
+      const lines = unfolded.split(/\r\n|\n|\r/);
+      const parsed = []; let cur = null;
+      lines.forEach(ln => {
+        if (ln === 'BEGIN:VEVENT')  { cur = {}; }
+        else if (ln === 'END:VEVENT' && cur) { parsed.push(cur); cur = null; }
+        else if (cur) {
+          const ci = ln.indexOf(':');
+          if (ci > 0) {
+            const key = ln.slice(0,ci).split(';')[0].toUpperCase();
+            cur[key] = ln.slice(ci+1);
+          }
+        }
+      });
+      if (!parsed.length) { alert('No events found in this ICS file.'); input.value=''; return; }
+      const incoming = parsed.map(ev => {
+        const raw = (ev['DTSTART']||'').replace(/[TZ]/g,'').slice(0,8);
+        const date = raw.length===8 ? `${raw.slice(0,4)}-${raw.slice(4,6)}-${raw.slice(6,8)}` : '';
+        return {
+          id: uid(),
+          title:       icsUnescape(ev['SUMMARY']||'Untitled'),
+          date,
+          category:    matchCat((ev['CATEGORIES']||'').toLowerCase()),
+          description: icsUnescape(ev['DESCRIPTION']||''),
+          link:        ev['URL']||'',
+          notes:       []
+        };
+      }).filter(ev => ev.date && ev.title);
+      const skipped = parsed.length - incoming.length;
+      const dups = incoming.filter(ne => events.some(ex =>
+        ex.title.toLowerCase()===ne.title.toLowerCase() && ex.date===ne.date
+      ));
+      let msg = `Import ${incoming.length} event${incoming.length!==1?'s':''} from ICS?`;
+      if (skipped)    msg += ` (${skipped} skipped — no valid date)`;
+      if (dups.length) msg += `\n\n${dups.length} possible duplicate${dups.length!==1?'s':''} detected (same title and date).`;
+      if (!confirm(msg)) { input.value=''; return; }
+      events.push(...incoming);
+      saveLocal(); render(); closeSettings();
+      alert(`Imported ${incoming.length} event${incoming.length!==1?'s':''}.`);
+    } catch(err) { alert('Could not read ICS file. Make sure it is a valid .ics export.'); }
+    input.value='';
+  };
+  reader.readAsText(input.files[0]);
+}
+
+function restoreFromJson(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.events) throw new Error('Missing events');
+      const incoming = data.events.length;
+      const dups = data.events.filter(ne => events.some(ex => ex.id === ne.id)).length;
+      const msg = dups > 0
+        ? `Found ${incoming} entries (${dups} share existing IDs). Restore will overwrite matching IDs. Continue?`
+        : `Restore ${incoming} entries? Your current entries will remain; this adds to them.`;
+      if (!confirm(msg)) { input.value=''; return; }
+      if (data.categories) cats = data.categories;
+      if (data.brainDump)  bdNotes = data.brainDump;
+      const map = {};
+      events.forEach(ev => { map[ev.id] = ev; });
+      data.events.forEach(ev => { map[ev.id] = ev; });
+      events = Object.values(map);
+      if (data.tasks) {
+        const tmap = {};
+        tasks.forEach(t => { tmap[t.id] = t; });
+        data.tasks.forEach(t => { tmap[t.id] = t; });
+        tasks = Object.values(tmap);
+      }
+      saveLocal(); render(); closeSettings();
+      input.value = '';
+    } catch(err) { alert('Could not read backup file. Make sure it is a Mäzeij JSON export.'); input.value=''; }
+  };
+  reader.readAsText(input.files[0]);
+}
+
+// ── CSV Import ─────────────────────────────────────────────────────────────────
+function openCsvImport() {
+  document.getElementById('csv-body').innerHTML = `
+    <p style="font-size:13px;color:var(--t2);line-height:1.6;">Select a CSV file. Map your columns to calendar fields and review before importing.</p>
+    <input type="file" id="csv-file-in" accept=".csv" onchange="handleCsvFile(this)">`;
+  document.getElementById('csv-foot').style.display = 'none';
+  document.getElementById('csv-ov').classList.add('open');
+}
+function closeCsvImport() {
+  document.getElementById('csv-ov').classList.remove('open');
+  csvState = null;
+}
+
+function parseCsvText(text) {
+  const rows = []; let cur = []; let field = ''; let inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], nx = text[i+1];
+    if (inQ) {
+      if (ch==='"' && nx==='"') { field+='"'; i++; }
+      else if (ch==='"') { inQ=false; }
+      else { field+=ch; }
+    } else {
+      if (ch==='"') { inQ=true; }
+      else if (ch===',') { cur.push(field.trim()); field=''; }
+      else if (ch==='\n'||(ch==='\r'&&nx==='\n')) {
+        if (ch==='\r') i++;
+        cur.push(field.trim()); field='';
+        if (cur.some(f=>f!=='')) rows.push(cur);
+        cur=[];
+      } else { field+=ch; }
+    }
+  }
+  cur.push(field.trim());
+  if (cur.some(f=>f!=='')) rows.push(cur);
+  return rows;
+}
+
+function autoDetect(headers) {
+  const m = { title:-1, date:-1, category:-1, description:-1, link:-1 };
+  const p = {
+    title:       /title|name|event|subject/i,
+    date:        /date|deadline|due/i,
+    category:    /cat|type|kind|label/i,
+    description: /desc|detail|fund|body|about/i,
+    link:        /link|url|href|web/i,
+  };
+  headers.forEach((h,i) => {
+    for (const [f,rx] of Object.entries(p)) if (m[f]===-1 && rx.test(h)) m[f]=i;
+  });
+  return m;
+}
+
+function handleCsvFile(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const rows = parseCsvText(e.target.result);
+    if (rows.length < 2) { alert('CSV appears empty or has only a header row.'); return; }
+    const headers = rows[0];
+    const dataRows = rows.slice(1);
+    const detected = autoDetect(headers);
+    csvState = { headers, dataRows, mappings: detected };
+    renderCsvPreview();
+  };
+  reader.readAsText(input.files[0]);
+}
+
+function renderCsvPreview() {
+  if (!csvState) return;
+  const { headers, dataRows, mappings } = csvState;
+  const preview = dataRows.slice(0,5);
+  const fields = [
+    ['title','Title (required)'],['date','Date (required)'],
+    ['category','Category'],['description','Description'],['link','Link']
+  ];
+
+  let html = `<p style="font-size:12px;color:var(--t2);margin-bottom:10px;">Found <strong>${dataRows.length}</strong> rows. Map your CSV columns to calendar fields.</p>`;
+  html += '<div style="margin-bottom:14px;">';
+  fields.forEach(([f,lbl]) => {
+    html += `<div class="mapping-row"><span class="mapping-label">${lbl}</span><select class="fs" style="flex:1;font-size:12px;" id="map-${f}">
+      <option value="-1">— skip —</option>
+      ${headers.map((h,i)=>`<option value="${i}" ${mappings[f]===i?'selected':''}>${h}</option>`).join('')}
+    </select></div>`;
+  });
+  html += '</div>';
+
+  html += `<p style="font-size:11px;color:var(--t3);margin-bottom:6px;">Preview (first ${preview.length} rows)</p>`;
+  html += `<div style="overflow-x:auto;"><table class="csv-preview-table"><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+  preview.forEach(row => {
+    html += `<tr>${headers.map((_,i)=>`<td>${row[i]||''}</td>`).join('')}</tr>`;
+  });
+  html += '</table></div>';
+
+  document.getElementById('csv-body').innerHTML = html;
+  document.getElementById('csv-foot').style.display = 'flex';
+  document.getElementById('csv-import-btn').textContent = `Import ${dataRows.length} entries`;
+}
+
+function executeCsvImport() {
+  if (!csvState) return;
+  const { dataRows } = csvState;
+  const getCol = f => { const el = document.getElementById(`map-${f}`); return el ? parseInt(el.value) : -1; };
+  const ti = getCol('title'), di = getCol('date'), ci = getCol('category');
+  const dsi = getCol('description'), li = getCol('link');
+
+  if (ti < 0 || di < 0) { alert('Title and Date columns are required.'); return; }
+
+  const incoming = [];
+  const skipped = [];
+  dataRows.forEach((row, idx) => {
+    const title = (row[ti]||'').trim();
+    const date  = normalizeDate((row[di]||'').trim());
+    if (!title || !date) { skipped.push(idx+2); return; }
+    incoming.push({
+      id: uid(),
+      title,
+      date,
+      category: ci >= 0 ? matchCat(row[ci]) : 'planning',
+      description: dsi >= 0 ? (row[dsi]||'') : '',
+      link: li >= 0 ? (row[li]||'') : '',
+      notes: []
+    });
+  });
+
+  const dups = incoming.filter(ne => events.some(ex =>
+    ex.title.toLowerCase() === ne.title.toLowerCase() && ex.date === ne.date
+  ));
+
+  let msg = `Import ${incoming.length} entries?`;
+  if (skipped.length) msg += ` (${skipped.length} rows skipped — missing title or date)`;
+  if (dups.length) msg += `\n\n${dups.length} possible duplicate(s) detected (same title + date). They will still be imported with new IDs.`;
+  if (!confirm(msg)) return;
+
+  events.push(...incoming);
+  saveLocal(); render(); closeCsvImport();
+  alert(`Imported ${incoming.length} entries.${skipped.length ? ` ${skipped.length} skipped.` : ''}`);
+}
+
+function normalizeDate(s) {
+  if (!s) return '';
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(s);
+  if (iso) return s;
+  const d = new Date(s);
+  if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return '';
+}
+
+function matchCat(val) {
+  if (!val) return 'planning';
+  const v = val.toLowerCase();
+  const match = cats.find(c => c.id === v || c.name.toLowerCase() === v || c.name.toLowerCase().includes(v));
+  return match ? match.id : 'planning';
+}
+
+// ── Settings ───────────────────────────────────────────────────────────────────
+let catDraft = [];
+
+function openSettings() {
+  catDraft = JSON.parse(JSON.stringify(cats));
+  renderCatEditor();
+  document.getElementById('set-ov').classList.add('open');
+}
+function closeSettings() { document.getElementById('set-ov').classList.remove('open'); }
+
+function renderCatEditor() {
+  const el = document.getElementById('cat-editor');
+  el.innerHTML = catDraft.map((c,i) => `
+    <div class="cat-editor-row">
+      <input type="color" class="cat-color-in" value="${c.color}" onchange="catDraft[${i}].color=this.value">
+      <input type="text"  class="cat-name-in"  value="${c.name}"  oninput="catDraft[${i}].name=this.value">
+      <button class="cat-del" onclick="removeCatDraft(${i})" title="Remove">&#215;</button>
+    </div>`).join('');
+}
+
+function addCategory() {
+  catDraft.push({ id: 'cat_'+Date.now(), name:'New category', color:'#A04E22' });
+  renderCatEditor();
+}
+
+function removeCatDraft(i) {
+  const id = catDraft[i].id;
+  const inUse = events.some(ev => ev.category === id);
+  if (inUse && !confirm('Events use this category. Remove anyway? Their category will show as uncategorized.')) return;
+  catDraft.splice(i, 1);
+  renderCatEditor();
+}
+
+function saveSettings() {
+  cats = JSON.parse(JSON.stringify(catDraft));
+  saveLocal(); render(); closeSettings();
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function parseDate(s) { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function toDS(y,m,d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function todayDS() { const t=new Date(); return toDS(t.getFullYear(),t.getMonth(),t.getDate()); }
+function daysUntil(ds) {
+  const t=new Date(); t.setHours(0,0,0,0);
+  return Math.round((parseDate(ds)-t)/86400000);
+}
+function urg(ds) { const d=daysUntil(ds); if(d<0)return''; if(d<=7)return'urg'; if(d<=30)return'soon'; return''; }
+function evOn(ds) { return events.filter(ev=>ev.date===ds); }
+function fmtDate(ds) { const d=parseDate(ds); return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+
+// ── View management ────────────────────────────────────────────────────────────
+function setView(v) {
+  view = v;
+  ['overview','priorities','annual','month','week'].forEach(n => {
+    document.getElementById(`snav-${n}`).classList.toggle('on', n===v);
+  });
+  render();
+}
+
+function prevPeriod() {
+  if (view==='annual') navDt=new Date(navDt.getFullYear()-1, navDt.getMonth(), 1);
+  else if (view==='month') navDt=new Date(navDt.getFullYear(), navDt.getMonth()-1, 1);
+  else navDt=new Date(navDt.getTime()-7*86400000);
+  render();
+}
+function nextPeriod() {
+  if (view==='annual') navDt=new Date(navDt.getFullYear()+1, navDt.getMonth(), 1);
+  else if (view==='month') navDt=new Date(navDt.getFullYear(), navDt.getMonth()+1, 1);
+  else navDt=new Date(navDt.getTime()+7*86400000);
+  render();
+}
+function goToToday() { navDt=new Date(); render(); }
+function goToMonth(y,m) { navDt=new Date(y,m,1); setView('month'); }
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render() {
+  renderPeriodLabel();
+  if (view==='overview')    renderOverview();
+  else if (view==='priorities') renderPriorities();
+  else if (view==='annual') renderAnnual();
+  else if (view==='month')  renderMonth();
+  else renderWeek();
+  renderUpcoming();
+  renderCatLegend();
+}
+
+function renderPeriodLabel() {
+  const el = document.getElementById('period-lbl');
+  if (view==='overview' || view==='priorities') {
+    el.innerHTML = `${MONTHS[navDt.getMonth()]} <span class="yr">${navDt.getFullYear()}</span>`;
+  } else if (view==='annual') {
+    el.innerHTML = `${navDt.getFullYear()}`;
+  } else if (view==='month') {
+    el.innerHTML = `${MONTHS[navDt.getMonth()]} <span class="yr">${navDt.getFullYear()}</span>`;
+  } else {
+    const dow=navDt.getDay();
+    const ws=new Date(navDt); ws.setDate(navDt.getDate()-dow);
+    const we=new Date(ws); we.setDate(ws.getDate()+6);
+    if (ws.getMonth()===we.getMonth()) {
+      el.innerHTML=`${MONTHS[ws.getMonth()]} ${ws.getDate()}–${we.getDate()} <span class="yr">${ws.getFullYear()}</span>`;
+    } else {
+      el.innerHTML=`${MONTHS[ws.getMonth()].slice(0,3)} ${ws.getDate()} – ${MONTHS[we.getMonth()].slice(0,3)} ${we.getDate()} <span class="yr">${ws.getFullYear()}</span>`;
+    }
+  }
+}
+
+function renderOverview() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const tds = toDS(today.getFullYear(), today.getMonth(), today.getDate());
+  const dow = today.getDay();
+  const wEnd = new Date(today); wEnd.setDate(today.getDate()+(6-dow));
+  const wds = toDS(wEnd.getFullYear(), wEnd.getMonth(), wEnd.getDate());
+  const cut = new Date(today.getTime()+30*86400000);
+  const cds = toDS(cut.getFullYear(), cut.getMonth(), cut.getDate());
+  const DNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  const overdue  = events.filter(ev=>ev.date<tds).sort((a,b)=>b.date.localeCompare(a.date));
+  const thisWeek = events.filter(ev=>ev.date>=tds&&ev.date<=wds).sort((a,b)=>a.date.localeCompare(b.date));
+  const upcoming = events.filter(ev=>ev.date>wds&&ev.date<=cds).sort((a,b)=>a.date.localeCompare(b.date));
+
+  const dateLabel = `${DNAMES[today.getDay()]}, ${MONTHS[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}`;
+
+  let html = `<div class="ov-wrap">
+    <div class="ov-hdr">
+      <div class="ov-today">${dateLabel}</div>
+      <div class="ov-headline">Here's what's <strong>coming up.</strong></div>
+    </div>`;
+
+  if (overdue.length) {
+    html += `<div class="ov-section">
+      <div class="ov-sect-hdr">
+        <div class="ov-sect-name" style="color:var(--red);">Overdue</div>
+        <div class="ov-sect-count">${overdue.length} item${overdue.length!==1?'s':''}</div>
+      </div>
+      <div class="ov-cards">${overdue.map(ev=>ovCard(ev,'overdue')).join('')}</div>
+    </div>`;
+  }
+
+  html += `<div class="ov-section">
+    <div class="ov-sect-hdr">
+      <div class="ov-sect-name">This week</div>
+      <div class="ov-sect-count">${thisWeek.length} item${thisWeek.length!==1?'s':''}</div>
+    </div>
+    <div class="ov-cards">${thisWeek.length?thisWeek.map(ev=>ovCard(ev,'')).join(''):'<div class="ov-empty">Nothing due this week.</div>'}</div>
+  </div>`;
+
+  html += `<div class="ov-section">
+    <div class="ov-sect-hdr">
+      <div class="ov-sect-name">Next 30 days</div>
+      <div class="ov-sect-count">${upcoming.length} item${upcoming.length!==1?'s':''}</div>
+    </div>
+    <div class="ov-cards">${upcoming.length?upcoming.map(ev=>ovCard(ev,'')).join(''):'<div class="ov-empty">Nothing scheduled in the next 30 days.</div>'}</div>
+  </div></div>`;
+
+  document.getElementById('cal-body').innerHTML = html;
+}
+
+function ovCard(ev, forceUrg) {
+  const cat = getCat(ev.category);
+  const d   = parseDate(ev.date);
+  const du  = daysUntil(ev.date);
+  const ul  = forceUrg || urg(ev.date);
+  let badge = '';
+  if (forceUrg==='overdue')    badge=`<span class="ov-badge overdue">Overdue</span>`;
+  else if (ul==='urg')  { const l=du===0?'Today':du===1?'Tomorrow':`${du} days`; badge=`<span class="ov-badge urg">${l}</span>`; }
+  else if (ul==='soon') badge=`<span class="ov-badge soon">${du} days</span>`;
+  const desc = ev.description?`<div class="ov-desc">${ev.description.slice(0,90)}${ev.description.length>90?'…':''}</div>`:'';
+  return `<div class="ov-card" style="border-left-color:${cat.color};" onclick="openDetail('${ev.id}')">
+    <div class="ov-card-date">
+      <div class="ov-date-day">${d.getDate()}</div>
+      <div class="ov-date-mo">${MONTHS[d.getMonth()].slice(0,3)}</div>
+    </div>
+    <div class="ov-card-body">
+      <div class="ov-card-cat" style="color:${cat.color};">${cat.name}</div>
+      <div class="ov-card-title">${ev.title}</div>
+      <div class="ov-card-meta">${badge}${desc}</div>
+    </div>
+  </div>`;
+}
+
+function renderAnnual() {
+  const y = navDt.getFullYear();
+  const today = todayDS();
+  let html = `<div class="annual-year">${y}</div><div class="annual-sublabel">Planning Calendar</div><div class="annual-grid">`;
+  for (let m=0; m<12; m++) {
+    const firstDay = new Date(y,m,1).getDay();
+    const dim      = new Date(y,m+1,0).getDate();
+    const prevDim  = new Date(y,m,0).getDate();
+    html += `<div class="mm"><div class="mm-name" onclick="goToMonth(${y},${m})">${MONTHS[m]}</div><div class="mm-grid">`;
+    DAYS1.forEach(d => { html += `<div class="mm-wday">${d}</div>`; });
+    // prev month tail
+    for (let i=firstDay-1;i>=0;i--) {
+      html += `<div class="mm-dc other"><div class="mm-dn">${prevDim-i}</div><div class="mm-dots"></div></div>`;
+    }
+    for (let d=1;d<=dim;d++) {
+      const ds = toDS(y,m,d);
+      const isT = ds===today;
+      const evs = evOn(ds);
+      const dots = evs.slice(0,3).map(ev=>`<div class="mm-dot" style="background:${catColor(ev.category)}"></div>`).join('');
+      html += `<div class="mm-dc${isT?' today':''}" onclick="goToMonth(${y},${m})">
+        <div class="mm-dn">${d}</div>
+        <div class="mm-dots">${dots}</div>
+      </div>`;
+    }
+    const total = Math.ceil((firstDay+dim)/7)*7;
+    for (let d=1;d<=total-firstDay-dim;d++) {
+      html += `<div class="mm-dc other"><div class="mm-dn">${d}</div><div class="mm-dots"></div></div>`;
+    }
+    html += `</div></div>`;
+  }
+  html += `</div>`;
+  document.getElementById('cal-body').innerHTML = html;
+}
+
+function renderMonth() {
+  const y=navDt.getFullYear(), m=navDt.getMonth();
+  const firstDay=new Date(y,m,1).getDay();
+  const dim=new Date(y,m+1,0).getDate();
+  const prevDim=new Date(y,m,0).getDate();
+  const today=todayDS();
+  let html='<div class="month-grid">';
+  DAYS7.forEach(d => { html+=`<div class="mg-wday">${d}</div>`; });
+  for (let i=firstDay-1;i>=0;i--) {
+    const ds=toDS(y,m-1,prevDim-i);
+    html+=dayCell(ds,prevDim-i,true,false);
+  }
+  for (let d=1;d<=dim;d++) {
+    const ds=toDS(y,m,d);
+    html+=dayCell(ds,d,false,ds===today);
+  }
+  const total=Math.ceil((firstDay+dim)/7)*7;
+  for (let d=1;d<=total-firstDay-dim;d++) {
+    const ds=toDS(y,m+1,d);
+    html+=dayCell(ds,d,true,false);
+  }
+  html+='</div>';
+  document.getElementById('cal-body').innerHTML=html;
+}
+
+function dayCell(ds,num,other,isToday) {
+  const evs=evOn(ds);
+  let chips='';
+  evs.slice(0,3).forEach(ev => {
+    const u=urg(ev.date);
+    const bg=catBg(ev.category), cc=catColor(ev.category);
+    chips+=`<div class="echip${u?' '+u+'-outline':''}" style="background:${bg};color:${cc};border-left-color:${cc};"
+      onclick="event.stopPropagation();openDetail('${ev.id}')" title="${ev.title}">${ev.title}</div>`;
+  });
+  if (evs.length>3) chips+=`<div class="more-chips">+${evs.length-3} more</div>`;
+  return `<div class="day-cell${other?' other':''}${isToday?' today':''}" onclick="dayClick(event,'${ds}')">
+    <div class="day-num">${num}</div>
+    <div class="day-chips">${chips}</div>
+  </div>`;
+}
+
+function dayClick(e,ds) {
+  if (!e.target.classList.contains('echip')) openAddModal(ds);
+}
+
+function renderWeek() {
+  const dow=navDt.getDay();
+  const ws=new Date(navDt); ws.setDate(navDt.getDate()-dow);
+  const today=todayDS();
+  let html='<div class="week-grid">';
+  for (let i=0;i<7;i++) {
+    const d=new Date(ws); d.setDate(ws.getDate()+i);
+    const ds=toDS(d.getFullYear(),d.getMonth(),d.getDate());
+    const isT=ds===today;
+    const dayEvs=evOn(ds);
+    html+=`<div class="week-col${isT?' today-col':''}">
+      <div class="wc-hdr">
+        <div class="wc-dname">${DAYS7[d.getDay()]}</div>
+        <div class="wc-dnum">${d.getDate()}</div>
+      </div>
+      <div class="wc-events">`;
+    dayEvs.forEach(ev => {
+      const cc=catColor(ev.category), bg=catBg(ev.category);
+      html+=`<div class="wc-event" style="background:${bg};border-left-color:${cc};" onclick="openDetail('${ev.id}')">
+        <div class="wc-etitle" style="color:${cc};">${ev.title}</div>
+        <div class="wc-esub">${catName(ev.category)}</div>
+      </div>`;
+    });
+    html+=`</div><div class="wc-add"><button class="wc-add-btn" onclick="openAddModal('${ds}')">+ Add</button></div>
+    </div>`;
+  }
+  html+='</div>';
+  document.getElementById('cal-body').innerHTML=html;
+}
+
+function renderUpcoming() {
+  const today=new Date(); today.setHours(0,0,0,0);
+  const cutoff=new Date(today.getTime()+30*86400000);
+  const list=events
+    .filter(ev => { const d=parseDate(ev.date); return d>=today && d<=cutoff; })
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  const el=document.getElementById('upcoming-list');
+  if (!list.length) { el.innerHTML='<p class="empty-msg" style="padding:4px 8px;">Nothing in 30 days.</p>'; return; }
+  el.innerHTML=list.map(ev => {
+    const du=daysUntil(ev.date), u=urg(ev.date);
+    const d=parseDate(ev.date);
+    const dTxt=du===0?'Today':du===1?'Tomorrow':`${du}d`;
+    return `<div class="upitem" onclick="openDetail('${ev.id}')">
+      <div class="upitem-title">${ev.title}</div>
+      <div class="upitem-meta">
+        <div class="up-dot" style="background:${catColor(ev.category)}"></div>
+        <span>${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}</span>
+        <span class="up-days ${u}">${dTxt}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCatLegend() {
+  document.getElementById('cat-legend').innerHTML = cats.map(c =>
+    `<div class="cat-leg"><div class="cat-leg-dot" style="background:${c.color}"></div><div class="cat-leg-name">${c.name}</div></div>`
+  ).join('');
+}
+
+// ── Detail panel ──────────────────────────────────────────────────────────────
+function openDetail(id) {
+  const ev=events.find(e=>e.id===id); if (!ev) return;
+  activeId=id;
+  const cat=getCat(ev.category);
+  document.getElementById('d-cat').textContent=cat.name;
+  document.getElementById('d-cat').style.color=cat.color;
+  document.getElementById('d-title').textContent=ev.title;
+
+  const du=daysUntil(ev.date), u=urg(ev.date);
+  let dl=`<strong>${fmtDate(ev.date)}</strong>`;
+  if (du>=0 && u) {
+    const lbl=du===0?'Today':du===1?'Tomorrow':`${du} days left`;
+    dl+=` <span class="dbadge ${u}">${lbl}</span>`;
+  } else if (du>0 && du<=90) {
+    dl+=` <span style="font-size:11px;color:var(--t3)">${du} days away</span>`;
+  } else if (du<0) {
+    dl+=` <span style="font-size:11px;color:var(--t3)">Passed</span>`;
+  }
+  document.getElementById('d-deadline').innerHTML=dl;
+
+  const dw=document.getElementById('d-desc-w');
+  if (ev.description) { document.getElementById('d-desc').textContent=ev.description; dw.style.display=''; }
+  else dw.style.display='none';
+
+  const lw=document.getElementById('d-link-w');
+  if (ev.link) { document.getElementById('d-link').innerHTML=`<a href="${ev.link}" target="_blank" rel="noopener noreferrer">${ev.link}</a>`; lw.style.display=''; }
+  else lw.style.display='none';
+
+  renderNotes(ev);
+  document.getElementById('note-input').value='';
+  document.getElementById('detail-ov').classList.add('open');
+}
+
+function closeDetail() { document.getElementById('detail-ov').classList.remove('open'); activeId=null; }
+
+function renderNotes(ev) {
+  const el=document.getElementById('notes-list');
+  if (!ev.notes||!ev.notes.length) { el.innerHTML='<p class="empty-msg">No notes yet.</p>'; return; }
+  el.innerHTML=ev.notes.slice().reverse().map(n=>`
+    <div class="note-item">
+      <div class="note-ts">${new Date(n.ts).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="note-text">${n.text}</div>
+    </div>`).join('');
+}
+
+function saveNote() {
+  const text=document.getElementById('note-input').value.trim();
+  if (!text||!activeId) return;
+  const ev=events.find(e=>e.id===activeId); if (!ev) return;
+  if (!ev.notes) ev.notes=[];
+  ev.notes.push({ ts:new Date().toISOString(), text });
+  saveLocal(); renderNotes(ev);
+  document.getElementById('note-input').value='';
+}
+
+function deleteEntry() {
+  if (!activeId||!confirm('Delete this entry?')) return;
+  events=events.filter(e=>e.id!==activeId);
+  saveLocal(); closeDetail(); render();
+}
+
+// ── Add / Edit modal ──────────────────────────────────────────────────────────
+function populateCatSelect(selectedId) {
+  document.getElementById('f-cat').innerHTML=cats.map(c=>
+    `<option value="${c.id}"${c.id===selectedId?' selected':''}>${c.name}</option>`
+  ).join('');
+}
+
+function openAddModal(prefillDate) {
+  document.getElementById('modal-title').textContent='New entry';
+  document.getElementById('eid').value='';
+  document.getElementById('f-title').value='';
+  document.getElementById('f-date').value=prefillDate||todayDS();
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-link').value='';
+  populateCatSelect('grants');
+  document.getElementById('modal-ov').classList.add('open');
+}
+
+function openEditModal() {
+  const ev=events.find(e=>e.id===activeId); if (!ev) return;
+  document.getElementById('modal-title').textContent='Edit entry';
+  document.getElementById('eid').value=ev.id;
+  document.getElementById('f-title').value=ev.title;
+  document.getElementById('f-date').value=ev.date;
+  document.getElementById('f-desc').value=ev.description||'';
+  document.getElementById('f-link').value=ev.link||'';
+  populateCatSelect(ev.category);
+  closeDetail();
+  document.getElementById('modal-ov').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-ov').classList.remove('open'); }
+
+function saveEntry() {
+  const title=document.getElementById('f-title').value.trim();
+  const date=document.getElementById('f-date').value;
+  if (!title||!date) { alert('Title and date are required.'); return; }
+  const id=document.getElementById('eid').value;
+  const entry={
+    id:id||uid(), title, date,
+    category:document.getElementById('f-cat').value,
+    description:document.getElementById('f-desc').value.trim(),
+    link:document.getElementById('f-link').value.trim(),
+    notes:[]
+  };
+  if (id) { const ex=events.find(e=>e.id===id); if(ex) entry.notes=ex.notes||[]; events=events.map(e=>e.id===id?entry:e); }
+  else events.push(entry);
+  saveLocal(); closeModal(); render();
+}
+
+// ── My Priorities ─────────────────────────────────────────────────────────────
+function renderPriorities() {
+  if (!pvDay) pvDay = todayDS();
+  const today = todayDS();
+  const dow = new Date().getDay();
+  const ws  = new Date(); ws.setDate(new Date().getDate() - dow);
+
+  // Build 7-day nav + Ongoing
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(ws); d.setDate(ws.getDate() + i);
+    const ds = toDS(d.getFullYear(), d.getMonth(), d.getDate());
+    const count = tasks.filter(t => t.date === ds).length;
+    days.push({ ds, d, count });
+  }
+  const ongoingCount = tasks.filter(t => !t.date).length;
+
+  const navHtml = `
+    <div class="pv-nav-lbl">This week</div>
+    ${days.map(({ ds, d, count }) => `
+      <div class="pv-dayitem ${pvDay===ds?'pv-active':''} ${ds===today?'pv-today':''}" onclick="pvSelect('${ds}')">
+        <div class="pv-di-name">${DAYS7[d.getDay()]}</div>
+        <div class="pv-di-date">${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}</div>
+        ${count?`<div class="pv-di-count">${count} task${count!==1?'s':''}</div>`:''}
+      </div>`).join('')}
+    <div class="pv-sep"></div>
+    <div class="pv-nav-lbl">Always on</div>
+    <div class="pv-dayitem ${pvDay==='ongoing'?'pv-active':''}" onclick="pvSelect('ongoing')">
+      <div class="pv-di-name">Ongoing</div>
+      ${ongoingCount?`<div class="pv-di-count">${ongoingCount} task${ongoingCount!==1?'s':''}</div>`:''}
+    </div>`;
+
+  // Task area
+  const isOngoing = pvDay === 'ongoing';
+  const dayTasks  = isOngoing
+    ? tasks.filter(t => !t.date)
+    : tasks.filter(t => t.date === pvDay);
+
+  let title, sub;
+  if (isOngoing) {
+    title = 'Ongoing'; sub = 'No deadline — always visible here';
+  } else {
+    const d = parseDate(pvDay);
+    const dname = DAYS7[d.getDay()];
+    const isToday = pvDay === today;
+    title = isToday ? `Today — ${dname}` : dname;
+    sub = `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  }
+
+  const tasksHtml = dayTasks.length
+    ? dayTasks.map(t => pvTaskCard(t)).join('')
+    : `<div class="pv-empty-state">
+        <div class="pv-empty-icon">${isOngoing?'◎':'○'}</div>
+        <div class="pv-empty-msg">${isOngoing?'Nothing ongoing yet. Add a task without a date and it lives here.':'Nothing scheduled. Add a task to get started.'}</div>
+      </div>`;
+
+  document.getElementById('cal-body').innerHTML = `
+    <div class="pv-wrap">
+      <div class="pv-daynav">${navHtml}</div>
+      <div class="pv-tasks-area">
+        <div class="pv-tasks-hdr">
+          <div class="pv-tasks-hdr-left">
+            <div class="pv-tasks-title">${title}</div>
+            <div class="pv-tasks-sub">${sub}</div>
+          </div>
+          <button class="pv-add-btn" onclick="openTaskModal()">+ Add task</button>
+        </div>
+        <div class="pv-tasks-body">${tasksHtml}</div>
+      </div>
+    </div>`;
+}
+
+function pvTaskCard(t) {
+  const cat = getCat(t.category);
+  const noteHtml = t.note ? `<div class="pv-task-note">${t.note}</div>` : '';
+  const linkHtml = t.link ? `<a class="pv-task-link" href="${t.link}" target="_blank" rel="noopener noreferrer">↗ Open link</a>` : '';
+  return `<div class="pv-task ${t.done?'pv-done':''}">
+    <div class="pv-check ${t.done?'pv-checked':''}" onclick="toggleTask('${t.id}')"></div>
+    <div class="pv-task-body">
+      <div class="pv-task-title">${t.title}</div>
+      <div class="pv-task-meta">
+        <div class="pv-cat-dot" style="background:${cat.color};"></div>
+        <span class="pv-cat-name">${cat.name}</span>
+        ${linkHtml}
+      </div>
+      ${noteHtml}
+      <div class="pv-task-actions">
+        <button class="pv-task-act" onclick="openEditTaskModal('${t.id}')">Edit</button>
+        <button class="pv-task-act del" onclick="deleteTask('${t.id}')">Delete</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pvSelect(day) { pvDay = day; renderPriorities(); }
+
+// Task modal
+function openTaskModal(prefillDate) {
+  document.getElementById('task-modal-title').textContent = 'New task';
+  document.getElementById('task-eid').value  = '';
+  document.getElementById('task-title').value = '';
+  document.getElementById('task-date').value  = prefillDate || (pvDay!=='ongoing' ? pvDay||todayDS() : '');
+  document.getElementById('task-note').value  = '';
+  document.getElementById('task-link').value  = '';
+  populateTaskCatSelect('planning');
+  document.getElementById('task-ov').classList.add('open');
+}
+
+function openEditTaskModal(id) {
+  const t = tasks.find(t => t.id === id); if (!t) return;
+  document.getElementById('task-modal-title').textContent = 'Edit task';
+  document.getElementById('task-eid').value  = t.id;
+  document.getElementById('task-title').value = t.title;
+  document.getElementById('task-date').value  = t.date || '';
+  document.getElementById('task-note').value  = t.note || '';
+  document.getElementById('task-link').value  = t.link || '';
+  populateTaskCatSelect(t.category);
+  document.getElementById('task-ov').classList.add('open');
+}
+
+function populateTaskCatSelect(selectedId) {
+  document.getElementById('task-cat').innerHTML = cats.map(c =>
+    `<option value="${c.id}"${c.id===selectedId?' selected':''}>${c.name}</option>`
+  ).join('');
+}
+
+function closeTaskModal() { document.getElementById('task-ov').classList.remove('open'); }
+
+function saveTask() {
+  const title = document.getElementById('task-title').value.trim();
+  if (!title) { alert('Task title is required.'); return; }
+  const id = document.getElementById('task-eid').value;
+  const task = {
+    id:       id || uid(),
+    title,
+    category: document.getElementById('task-cat').value,
+    date:     document.getElementById('task-date').value || '',
+    note:     document.getElementById('task-note').value.trim(),
+    link:     document.getElementById('task-link').value.trim(),
+    done:     false,
+    created:  new Date().toISOString()
+  };
+  if (id) {
+    const existing = tasks.find(t => t.id === id);
+    if (existing) task.done = existing.done;
+    tasks = tasks.map(t => t.id === id ? task : t);
+  } else {
+    tasks.push(task);
+    if (task.date) pvDay = task.date;
+    else pvDay = 'ongoing';
+  }
+  saveLocal(); closeTaskModal(); renderPriorities();
+}
+
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id); if (!t) return;
+  t.done = !t.done;
+  saveLocal(); renderPriorities();
+}
+
+function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  tasks = tasks.filter(t => t.id !== id);
+  saveLocal(); renderPriorities();
+}
+
+// ── Brain dump ────────────────────────────────────────────────────────────────
+function openBrainDump() {
+  renderBdNotes();
+  document.getElementById('bd-input').value = '';
+  document.getElementById('bd-ov').classList.add('open');
+}
+function closeBrainDump() { document.getElementById('bd-ov').classList.remove('open'); }
+
+function renderBdNotes() {
+  const el = document.getElementById('bd-notes-list');
+  if (!bdNotes.length) { el.innerHTML='<p class="empty-msg">Nothing here yet. Add a thought above.</p>'; return; }
+  el.innerHTML = bdNotes.slice().reverse().map(n => `
+    <div class="bd-note-item">
+      <div class="bd-note-ts">${new Date(n.ts).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="bd-note-text">${n.text}</div>
+      <button class="bd-note-del" onclick="deleteBdNote('${n.id}')" title="Delete">&#215;</button>
+    </div>`).join('');
+}
+
+function saveBdNote() {
+  const text = document.getElementById('bd-input').value.trim();
+  if (!text) return;
+  bdNotes.push({ id: uid(), ts: new Date().toISOString(), text });
+  saveLocal();
+  renderBdNotes();
+  document.getElementById('bd-input').value = '';
+}
+
+function deleteBdNote(id) {
+  bdNotes = bdNotes.filter(n => n.id !== id);
+  saveLocal();
+  renderBdNotes();
+}
+
+// ── Overlay util ──────────────────────────────────────────────────────────────
+function bgClick(e, id, fn) { if (e.target===document.getElementById(id)) fn(); }
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// ── Deadlines feed ────────────────────────────────────────────────────────────
+// When the suite is hosted, deadlines arrive through private sync.
+// Feed entries are replaced on each load; notes added to them are kept.
+// Opened straight from disk (file://), the browser blocks this, and Settings,
+// Import ICS still works as before.
+const FEED_FILE = 'Mazeij.Deadlines.Import.ics';
+function parseIcsText(text) {
+  const unfolded = text.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'');
+  const out = []; let cur = null;
+  unfolded.split(/\r\n|\n|\r/).forEach(ln => {
+    if (ln === 'BEGIN:VEVENT') cur = {};
+    else if (ln === 'END:VEVENT' && cur) { out.push(cur); cur = null; }
+    else if (cur) { const ci = ln.indexOf(':'); if (ci > 0) cur[ln.slice(0,ci).split(';')[0].toUpperCase()] = ln.slice(ci+1); }
+  });
+  return out.map(ev => {
+    const raw = (ev['DTSTART']||'').replace(/[TZ]/g,'').slice(0,8);
+    return {
+      uid: ev['UID'] || '',
+      title: icsUnescape(ev['SUMMARY']||''),
+      date: raw.length===8 ? `${raw.slice(0,4)}-${raw.slice(4,6)}-${raw.slice(6,8)}` : '',
+      category: matchCat((ev['CATEGORIES']||'').toLowerCase()),
+      description: icsUnescape(ev['DESCRIPTION']||''),
+      link: ev['URL']||''
+    };
+  }).filter(e => e.uid && e.title && e.date);
+}
+async function loadDeadlineFeed() {
+  // Hosted: deadlines arrive through sync as mz-feed-ics. The .ics file next
+  // to the page is only a fallback for local testing.
+  let text = null;
+  try { text = localStorage.getItem('mz-feed-ics'); } catch (e) {}
+  if (!text && location.protocol === 'file:') return;
+  try {
+    if (!text) {
+      const r = await fetch(FEED_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      text = await r.text();
+    }
+    const items = parseIcsText(text);
+    if (!items.length) return;
+    const key = e => (e.title||'').toLowerCase() + '|' + e.date;
+    const keptNotes = {};
+    events.filter(e => e.feed).forEach(e => { if (e.notes && e.notes.length) keptNotes[e.feedUid] = e.notes; });
+    const feedKeys = new Set(items.map(key));
+    const absorbed = {};
+    const mine = events.filter(e => {
+      if (e.feed) return false;
+      if (feedKeys.has(key(e))) { absorbed[key(e)] = (absorbed[key(e)]||[]).concat(e.notes||[]); return false; }
+      return true;
+    });
+    const fresh = items.map(it => ({
+      id: 'feed-' + it.uid.replace(/[^A-Za-z0-9-]/g,''), feed: true, feedUid: it.uid,
+      title: it.title, date: it.date, category: it.category,
+      description: it.description, link: it.link,
+      notes: (keptNotes[it.uid]||[]).concat(absorbed[key(it)]||[])
+    }));
+    events = mine.concat(fresh);
+    saveLocal();
+    render();
+  } catch (e) {}
+}
+
+loadLocal();
+render();
+loadDeadlineFeed();
+</script>
+</body>
+</html>

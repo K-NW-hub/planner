@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Lists</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5EEE2;--surf:#FDFAF4;--s2:#E8DFD0;--border:#D8CFC2;--text:#2A1E14;--t2:#7A6A5A;--t3:#A89880;--acc:#A04E22;--forest:#2E6E60;--amber:#8B6914;--slate:#3A5F7A;--radius:7px}
+html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.site-nav{background:#2A1E14;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:50}
+.site-nav-inner{display:flex;gap:2px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.site-nav a{color:rgba(255,255,255,.60);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;font-weight:500}
+.site-nav a.active{background:var(--acc);color:#fff}
+.page{padding:20px 16px 100px;max-width:620px;margin:0 auto}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--text);margin-bottom:16px}
+.page-title strong{font-weight:600;color:var(--acc)}
+.tabs{display:flex;background:var(--s2);border-radius:var(--radius);padding:3px;margin-bottom:20px;gap:2px}
+.tab-btn{flex:1;padding:8px 6px;border:none;background:none;border-radius:5px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap}
+.tab-btn.active{background:var(--surf);color:var(--text)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.sect-hdr{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 10px}
+.sect-hdr:first-child{margin-top:0}
+.sect-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--text)}
+.budget-bar{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.budget-label{font-size:12px;color:var(--t2)}
+.budget-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.budget-total{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--acc)}
+.item-row{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;position:relative}
+.item-row.done{opacity:.42}
+.check-c{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.check-c:active,.check-c:hover{border-color:var(--acc)}
+.check-c.on{background:var(--acc);border-color:var(--acc)}
+.check-c.on::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;display:block}
+.item-body{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:500;color:var(--text)}
+.item-row.done .item-name{text-decoration:line-through;color:var(--t3)}
+.item-note{font-size:12px;color:var(--t3);margin-top:2px;line-height:1.5}
+.item-amt{font-size:14px;font-weight:600;color:var(--acc);flex-shrink:0;margin-top:2px}
+.item-del{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;color:var(--t3);font-size:16px;padding:4px 6px;line-height:1;min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center}
+.item-del:active{color:#8B2E2E}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;margin-left:6px;vertical-align:middle}
+.pill-need{background:rgba(46,110,96,.14);color:var(--forest)}
+.pill-maybe{background:rgba(139,105,20,.14);color:var(--amber)}
+.pill-wish{background:rgba(58,95,122,.14);color:var(--slate)}
+.add-row{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.add-in{flex:1;min-width:140px;border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--surf);outline:none}
+.add-in:focus{border-color:var(--t2)}
+.add-sel{border:1px solid var(--border);border-radius:var(--radius);padding:11px 10px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--surf);outline:none;appearance:none;cursor:pointer}
+.add-amt{width:80px;border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--surf);outline:none}
+.add-btn{background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:11px 16px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.add-btn:active{opacity:.8}
+.add-hint{font-size:11px;color:var(--t3);margin-top:6px}
+.reset-link{font-size:12px;color:var(--t3);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:'Inter',sans-serif;padding:0}
+.empty{font-size:13px;color:var(--t3);padding:8px 0;font-style:italic}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<nav class="site-nav"><div class="site-nav-inner">
+  <a href="./index.html">Home</a>
+  <a href="./mazeij-calendar-v2.html">Calendar</a>
+  <a href="./mazeij-spots.html">My Spots</a>
+  <a href="./mazeij-travel.html">Travel</a>
+  <a href="./mazeij-grocery.html">Grocery</a>
+  <a href="./mazeij-lists.html" class="active">My Lists</a>
+</div></nav>
+<div class="page">
+  <div class="page-title">My <strong>Lists</strong></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('christmas')">Christmas</button>
+    <button class="tab-btn" onclick="showTab('shopping')">Shopping</button>
+    <button class="tab-btn" onclick="showTab('wishlist')">Wish List</button>
+    <button class="tab-btn" onclick="showTab('garage')">Garage</button>
+  </div>
+
+  <!-- Christmas -->
+  <div class="tab-content active" id="tab-christmas">
+    <div class="budget-bar">
+      <div>
+        <div class="budget-label">Gifts committed</div>
+        <div class="budget-sub" id="gift-sub"></div>
+      </div>
+      <div class="budget-total" id="gift-total">$0</div>
+    </div>
+    <div class="sect-hdr" style="margin-top:0">
+      <div class="sect-title">For me</div>
+    </div>
+    <div id="forme-list"></div>
+    <div class="add-row">
+      <input class="add-in" type="text" id="new-forme" placeholder="Add item…" onkeydown="if(event.key==='Enter')addForMe()">
+      <button class="add-btn" onclick="addForMe()">Add</button>
+    </div>
+    <div class="add-hint">Include notes in the name, e.g. "Makeup Forever foundation — # TBD"</div>
+    <div class="sect-hdr">
+      <div class="sect-title">Gifts to give</div>
+      <button class="reset-link" onclick="resetGifts()">Reset all</button>
+    </div>
+    <div id="gifts-list"></div>
+    <div class="add-row">
+      <input class="add-in" type="text" id="new-gift-name" placeholder="Name or relationship…" onkeydown="if(event.key==='Enter')addGift()">
+      <input class="add-amt" type="number" id="new-gift-amt" placeholder="$">
+      <button class="add-btn" onclick="addGift()">Add</button>
+    </div>
+  </div>
+
+  <!-- Shopping List -->
+  <div class="tab-content" id="tab-shopping">
+    <div style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.6;">Items you pick up during the holiday season — on sale, stocking up. Check off as you get them.</div>
+    <div id="shopping-list"></div>
+    <div class="add-row">
+      <input class="add-in" type="text" id="new-shop" placeholder="Add item…" onkeydown="if(event.key==='Enter')addShop()">
+      <select class="add-sel" id="new-shop-status">
+        <option value="need">Get it</option>
+        <option value="maybe">Maybe</option>
+      </select>
+      <button class="add-btn" onclick="addShop()">Add</button>
+    </div>
+    <div class="add-row" style="margin-top:8px;">
+      <button class="reset-link" onclick="resetShopping()">Reset all checks</button>
+    </div>
+  </div>
+
+  <!-- Garage -->
+  <div class="tab-content" id="tab-garage">
+    <div style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.6;">What to get or do in the garage. Add it before you go in. Check it off when done. Reset when the run is complete.</div>
+    <div id="garage-list"></div>
+    <div class="add-row" style="margin-top:4px;">
+      <input class="add-in" type="text" id="new-garage-item" placeholder="What to get or do…" onkeydown="if(event.key==='Enter')addGarage()">
+      <input class="add-in" type="text" id="new-garage-loc" placeholder="Where (freezer, shelf…)" style="max-width:160px;" onkeydown="if(event.key==='Enter')addGarage()">
+      <button class="add-btn" onclick="addGarage()">Add</button>
+    </div>
+    <div class="add-row" style="margin-top:8px;">
+      <button class="reset-link" onclick="resetGarage()">Reset all checks</button>
+    </div>
+  </div>
+
+  <!-- Wish List -->
+  <div class="tab-content" id="tab-wishlist">
+    <div style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.6;">Things you want but are not buying yet.</div>
+    <div id="wish-list"></div>
+    <div class="add-row">
+      <input class="add-in" type="text" id="new-wish" placeholder="Add item…" onkeydown="if(event.key==='Enter')addWish()">
+      <button class="add-btn" onclick="addWish()">Add</button>
+    </div>
+  </div>
+</div>
+<script>
+function uid(){ return 'li'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+const D_FORME = [];
+const D_GIFTS = [];
+const D_SHOP = [];
+const D_WISH = [];
+
+let forMe=[], gifts=[], shopping=[], wishlist=[], garage=[];
+
+function load(){
+  function ld(key,def){ try{const v=localStorage.getItem(key);return v?JSON.parse(v):JSON.parse(JSON.stringify(def));}catch(e){return JSON.parse(JSON.stringify(def));} }
+  forMe=ld('mz-forme',D_FORME); gifts=ld('mz-gifts',D_GIFTS);
+  shopping=ld('mz-shop',D_SHOP); wishlist=ld('mz-wish',D_WISH);
+  garage=ld('mz-garage',[]);
+}
+function saveAll(){
+  try{
+    localStorage.setItem('mz-forme',JSON.stringify(forMe));
+    localStorage.setItem('mz-gifts',JSON.stringify(gifts));
+    localStorage.setItem('mz-shop',JSON.stringify(shopping));
+    localStorage.setItem('mz-wish',JSON.stringify(wishlist));
+    localStorage.setItem('mz-garage',JSON.stringify(garage));
+  }catch(e){}
+}
+
+function showTab(t){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['christmas','shopping','wishlist','garage'][i]===t));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+function render(){
+  // For me
+  document.getElementById('forme-list').innerHTML=forMe.length?forMe.map(i=>`
+    <div class="item-row ${i.done?'done':''}">
+      <div class="check-c ${i.done?'on':''}" onclick="toggle('forMe','${i.id}')"></div>
+      <div class="item-body"><div class="item-name">${i.name}</div></div>
+      <button class="item-del" onclick="del('forMe','${i.id}')">&#215;</button>
+    </div>`).join(''):`<div class="empty">Nothing added yet.</div>`;
+
+  // Gifts
+  const total=gifts.reduce((s,g)=>s+Number(g.amount),0);
+  const givenAmt=gifts.filter(g=>g.given).reduce((s,g)=>s+Number(g.amount),0);
+  const givenCount=gifts.filter(g=>g.given).length;
+  document.getElementById('gift-total').textContent='$'+total.toLocaleString();
+  document.getElementById('gift-sub').textContent=`${givenCount} of ${gifts.length} given · $${givenAmt} out`;
+  document.getElementById('gifts-list').innerHTML=gifts.length?gifts.map(g=>`
+    <div class="item-row ${g.given?'done':''}">
+      <div class="check-c ${g.given?'on':''}" onclick="toggle('gifts','${g.id}')"></div>
+      <div class="item-body"><div class="item-name">${g.name}</div></div>
+      <div class="item-amt">$${Number(g.amount).toLocaleString()}</div>
+      <button class="item-del" onclick="del('gifts','${g.id}')">&#215;</button>
+    </div>`).join(''):`<div class="empty">No gifts added yet.</div>`;
+
+  // Shopping
+  document.getElementById('shopping-list').innerHTML=shopping.length?shopping.map(s=>`
+    <div class="item-row ${s.done?'done':''}">
+      <div class="check-c ${s.done?'on':''}" onclick="toggle('shopping','${s.id}')"></div>
+      <div class="item-body">
+        <div class="item-name">${s.name}<span class="pill ${s.status==='need'?'pill-need':'pill-maybe'}">${s.status==='need'?'Get it':'Maybe'}</span></div>
+      </div>
+      <button class="item-del" onclick="del('shopping','${s.id}')">&#215;</button>
+    </div>`).join(''):`<div class="empty">Nothing on the list yet.</div>`;
+
+  // Garage
+  document.getElementById('garage-list').innerHTML=garage.length?garage.map(g=>`
+    <div class="item-row ${g.done?'done':''}">
+      <div class="check-c ${g.done?'on':''}" onclick="toggle('garage','${g.id}')"></div>
+      <div class="item-body">
+        <div class="item-name">${g.item}</div>
+        ${g.loc?`<div class="item-note">${g.loc}</div>`:''}
+      </div>
+      <button class="item-del" onclick="del('garage','${g.id}')">&#215;</button>
+    </div>`).join(''):`<div class="empty">Nothing on the garage list yet.</div>`;
+
+  // Wish list
+  document.getElementById('wish-list').innerHTML=wishlist.length?wishlist.map(w=>`
+    <div class="item-row">
+      <div class="item-body"><div class="item-name">${w.name}<span class="pill pill-wish">Wish list</span></div></div>
+      <button class="item-del" onclick="del('wishlist','${w.id}')">&#215;</button>
+    </div>`).join(''):`<div class="empty">Nothing here yet.</div>`;
+}
+
+function toggle(list,id){
+  const arr=({forMe,gifts,shopping,wishlist,garage})[list];
+  const item=arr.find(x=>x.id===id); if(!item)return;
+  if(list==='gifts') item.given=!item.given; else item.done=!item.done;
+  saveAll(); render();
+}
+function del(list,id){
+  if(list==='forMe') forMe=forMe.filter(x=>x.id!==id);
+  else if(list==='gifts') gifts=gifts.filter(x=>x.id!==id);
+  else if(list==='shopping') shopping=shopping.filter(x=>x.id!==id);
+  else if(list==='wishlist') wishlist=wishlist.filter(x=>x.id!==id);
+  else garage=garage.filter(x=>x.id!==id);
+  saveAll(); render();
+}
+function addForMe(){ const n=document.getElementById('new-forme').value.trim(); if(!n)return; forMe.push({id:uid(),name:n,done:false}); document.getElementById('new-forme').value=''; saveAll(); render(); }
+function addGift(){ const n=document.getElementById('new-gift-name').value.trim(); if(!n)return; gifts.push({id:uid(),name:n,amount:Number(document.getElementById('new-gift-amt').value)||0,given:false}); document.getElementById('new-gift-name').value=''; document.getElementById('new-gift-amt').value=''; saveAll(); render(); }
+function addShop(){ const n=document.getElementById('new-shop').value.trim(); if(!n)return; shopping.push({id:uid(),name:n,status:document.getElementById('new-shop-status').value,done:false}); document.getElementById('new-shop').value=''; saveAll(); render(); }
+function addWish(){ const n=document.getElementById('new-wish').value.trim(); if(!n)return; wishlist.push({id:uid(),name:n}); document.getElementById('new-wish').value=''; saveAll(); render(); }
+function resetGifts(){ if(!confirm('Reset all gifts?'))return; gifts.forEach(g=>g.given=false); saveAll(); render(); }
+function resetShopping(){ if(!confirm('Clear all checks?'))return; shopping.forEach(s=>s.done=false); saveAll(); render(); }
+function resetGarage(){ if(!confirm('Clear all checks?'))return; garage.forEach(g=>g.done=false); saveAll(); render(); }
+function addGarage(){
+  const item=document.getElementById('new-garage-item').value.trim(); if(!item)return;
+  garage.push({id:uid(),item,loc:document.getElementById('new-garage-loc').value.trim(),done:false});
+  document.getElementById('new-garage-item').value='';
+  document.getElementById('new-garage-loc').value='';
+  saveAll(); render();
+}
+
+load(); render();
+</script>
+</body>
+</html>

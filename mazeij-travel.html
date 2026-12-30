@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Travel Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5EEE2;--surf:#FDFAF4;--s2:#E8DFD0;--border:#D8CFC2;--text:#2A1E14;--t2:#7A6A5A;--t3:#A89880;--acc:#A04E22;--radius:7px}
+html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.site-nav{background:#2A1E14;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:50}
+.site-nav-inner{display:flex;gap:2px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.site-nav a{color:rgba(255,255,255,.60);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;font-weight:500}
+.site-nav a.active{background:var(--acc);color:#fff}
+.page{padding:20px 16px 100px;max-width:680px;margin:0 auto}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:12px}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--text)}
+.page-title strong{font-weight:600;color:var(--acc)}
+.reset-btn{background:none;border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-family:'Inter',sans-serif;font-size:12px;color:var(--t2);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.reset-btn:active{background:var(--s2)}
+.progress-wrap{margin-bottom:18px}
+.progress-label{font-size:11px;color:var(--t3);margin-bottom:5px}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--acc);border-radius:2px;transition:width .3s}
+.section{margin-bottom:8px;background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.sect-hdr{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.sect-hdr:active{background:var(--s2)}
+.sect-name{font-size:14px;font-weight:600;color:var(--text)}
+.sect-meta{display:flex;align-items:center;gap:8px}
+.sect-count{font-size:11px;color:var(--t3)}
+.sect-arrow{font-size:11px;color:var(--t3);transition:transform .2s;display:inline-block}
+.sect-items{border-top:1px solid var(--border)}
+.check-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--s2);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.check-item:last-child{border-bottom:none}
+.check-item:active{background:var(--s2)}
+.check-box{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box.on{background:var(--acc);border-color:var(--acc)}
+.check-box.on::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;display:block}
+.check-label{font-size:14px;color:var(--text);flex:1}
+.check-label.done{text-decoration:line-through;color:var(--t3)}
+.custom-tag{font-size:10px;color:var(--t3);margin-left:6px}
+.trip-notes{margin-top:20px}
+.trip-notes-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--text);margin-bottom:12px}
+.trip-card{background:var(--surf);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px;margin-bottom:10px}
+.trip-card-name{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:6px}
+.trip-card-body{font-size:13px;color:var(--t2);line-height:1.7}
+.fab{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:20px;width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 4px 16px rgba(160,78,34,.4);display:flex;align-items:center;justify-content:center;z-index:40;line-height:1}
+.modal-bg{position:fixed;inset:0;background:rgba(42,30,20,.4);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+@media(min-width:600px){.modal-bg{align-items:center;padding:20px}}
+.modal{background:var(--surf);width:100%;max-width:460px;border-radius:12px 12px 0 0;padding:22px 18px 36px}
+@media(min-width:600px){.modal{border-radius:10px;padding:24px}}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;font-size:22px;color:var(--t3);cursor:pointer;padding:4px}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.fi,.fs{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--surf);outline:none}
+.fi:focus,.fs:focus{border-color:var(--t2)}
+.fs{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%23A89880'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.modal-foot{display:flex;gap:8px;margin-top:16px}
+.btn-cancel{flex:1;background:none;border:1px solid var(--border);border-radius:var(--radius);padding:12px;font-family:'Inter',sans-serif;font-size:14px;color:var(--t2);cursor:pointer}
+.btn-save{flex:2;background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<nav class="site-nav"><div class="site-nav-inner">
+  <a href="./index.html">Home</a>
+  <a href="./mazeij-calendar-v2.html">Calendar</a>
+  <a href="./mazeij-spots.html">My Spots</a>
+  <a href="./mazeij-travel.html" class="active">Travel</a>
+  <a href="./mazeij-grocery.html">Grocery</a>
+  <a href="./mazeij-lists.html">My Lists</a>
+</div></nav>
+<div class="page">
+  <div class="page-hdr">
+    <div class="page-title">Travel <strong>Checklist</strong></div>
+    <button class="reset-btn" onclick="resetAll()">Reset all</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label" id="prog-label">0 of 0 packed</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="sections"></div>
+  <div class="trip-notes">
+    <div class="trip-notes-title">Trip food notes</div>
+    <div id="trip-cards"></div>
+  </div>
+</div>
+<button class="fab" onclick="openAdd()">+</button>
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeAdd()">
+  <div class="modal">
+    <div class="modal-title">Add item <button class="modal-close" onclick="closeAdd()">&#215;</button></div>
+    <div class="fg"><label class="fl">Item to pack</label><input class="fi" id="new-name" type="text" placeholder="What to pack…"></div>
+    <div class="fg"><label class="fl">Category</label>
+      <select class="fs" id="new-cat">
+        <option>Clothing</option><option>Oral Care</option><option>Toiletries</option>
+        <option>Hair and Beauty</option><option>Eyewear</option><option>Comfort and Health</option>
+        <option>Snacks</option><option>Work and Business</option><option>Tech</option>
+        <option>Documents and Essentials</option>
+      </select>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeAdd()">Cancel</button>
+      <button class="btn-save" onclick="saveItem()">Add</button>
+    </div>
+  </div>
+</div>
+<script>
+let DEFAULTS = [];
+try { DEFAULTS = JSON.parse(localStorage.getItem('mz-t-base')) || []; } catch(e) {}
+
+let checked={}, custom={}, collapsed={};
+
+function load(){
+  try{const c=localStorage.getItem('mz-t-checked');if(c)checked=JSON.parse(c);}catch(e){}
+  try{const cu=localStorage.getItem('mz-t-custom');if(cu)custom=JSON.parse(cu);}catch(e){}
+}
+function save(){try{localStorage.setItem('mz-t-checked',JSON.stringify(checked));localStorage.setItem('mz-t-custom',JSON.stringify(custom));}catch(e){}}
+
+function allItems(sName,defaults){return[...defaults,...(custom[sName]||[])];}
+
+function render(){
+  let total=0,done=0;
+  document.getElementById('sections').innerHTML=DEFAULTS.map(s=>{
+    const items=allItems(s.name,s.items);
+    const dKeys=items.map((_,i)=>s.name+'|'+i);
+    const secDone=dKeys.filter(k=>checked[k]).length;
+    total+=items.length; done+=secDone;
+    const isOpen=collapsed[s.name]!==true;
+    const rows=items.map((item,i)=>{
+      const key=s.name+'|'+i; const ck=!!checked[key]; const isCust=i>=s.items.length;
+      return `<div class="check-item" onclick="toggleItem('${key}')">
+        <div class="check-box ${ck?'on':''}"></div>
+        <div class="check-label ${ck?'done':''}">${item}${isCust?'<span class="custom-tag">+</span>':''}</div>
+      </div>`;
+    }).join('');
+    return `<div class="section">
+      <div class="sect-hdr" onclick="toggleSect('${s.name}')">
+        <div class="sect-name">${s.name}</div>
+        <div class="sect-meta"><div class="sect-count">${secDone}/${items.length}</div><div class="sect-arrow" id="arr-${s.name}" style="transform:rotate(${isOpen?'0':'90'}deg)">▾</div></div>
+      </div>
+      ${isOpen?`<div class="sect-items">${rows}</div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('prog-label').textContent=`${done} of ${total} packed`;
+  document.getElementById('prog-fill').style.width=total?`${Math.round(done/total*100)}%`:'0%';
+}
+
+function toggleItem(key){checked[key]=!checked[key];save();render();}
+function toggleSect(name){collapsed[name]=!collapsed[name];render();}
+function resetAll(){if(!confirm('Reset all checkboxes?'))return;checked={};save();render();}
+function openAdd(){document.getElementById('new-name').value='';document.getElementById('modal-bg').classList.add('open');setTimeout(()=>document.getElementById('new-name').focus(),100);}
+function closeAdd(){document.getElementById('modal-bg').classList.remove('open');}
+function saveItem(){
+  const name=document.getElementById('new-name').value.trim();if(!name)return;
+  const cat=document.getElementById('new-cat').value;
+  if(!custom[cat])custom[cat]=[];
+  custom[cat].push(name);
+  save();closeAdd();render();
+}
+function renderNotes(){
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let n=[];try{n=JSON.parse(localStorage.getItem('mz-t-notes'))||[];}catch(e){}
+  document.querySelector('.trip-notes').style.display=n.length?'':'none';
+  document.getElementById('trip-cards').innerHTML=n.map(t=>`<div class="trip-card"><div class="trip-card-name">${esc(t.name)}</div><div class="trip-card-body">${(t.body||[]).map(esc).join('<br><br>')}</div></div>`).join('');
+}
+load();render();renderNotes();
+</script>
+</body>
+</html>

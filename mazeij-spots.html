@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Spots</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5EEE2;--surf:#FDFAF4;--s2:#E8DFD0;--border:#D8CFC2;--text:#2A1E14;--t2:#7A6A5A;--t3:#A89880;--acc:#A04E22;--radius:7px}
+html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100%}
+.site-nav{background:#2A1E14;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:50}
+.site-nav-inner{display:flex;gap:2px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.site-nav a{color:rgba(255,255,255,.60);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;font-weight:500;flex-shrink:0}
+.site-nav a.active{background:var(--acc);color:#fff}
+.page{padding:20px 16px 100px;max-width:900px;margin:0 auto}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--text);margin-bottom:4px}
+.page-title strong{font-weight:600;color:var(--acc)}
+.filter-row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:14px 0 6px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:var(--surf);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.chip.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tabs{display:flex;gap:0;margin:10px 0 16px;background:var(--s2);border-radius:var(--radius);padding:3px}
+.tab-btn{flex:1;padding:8px 12px;border:none;background:none;border-radius:5px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s}
+.tab-btn.active{background:var(--surf);color:var(--text)}
+.spots-grid{display:flex;flex-direction:column;gap:10px}
+@media(min-width:600px){.spots-grid{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.spots-grid{grid-template-columns:repeat(3,1fr)}}
+.spot-card{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);border-left:4px solid;overflow:hidden;position:relative}
+.spot-card.try{border-left-style:dashed}
+.spot-inner{padding:14px}
+.spot-type{font-size:10px;font-weight:700;letter-spacing:.06em;margin-bottom:6px}
+.spot-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.2}
+.spot-addr{font-size:11px;color:var(--t3);margin-bottom:10px}
+.spot-order-label{font-size:10px;font-weight:600;color:var(--t2);margin-bottom:3px}
+.spot-order{font-size:12px;color:var(--t2);line-height:1.6}
+.spot-area-tag{display:inline-block;font-size:9px;font-weight:600;padding:2px 7px;border-radius:3px;background:var(--s2);color:var(--t3);margin-bottom:8px;letter-spacing:.04em}
+.spot-actions{display:flex;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.spot-act{background:none;border:1px solid var(--border);border-radius:4px;padding:5px 10px;font-size:11px;color:var(--t2);cursor:pointer;font-family:'Inter',sans-serif;font-weight:500}
+.spot-act.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.spot-act:active{opacity:.75}
+.empty-state{text-align:center;padding:48px 20px;color:var(--t3);font-size:13px}
+.fab{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:20px;width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 4px 16px rgba(160,78,34,.4);display:flex;align-items:center;justify-content:center;z-index:40;line-height:1}
+.modal-bg{position:fixed;inset:0;background:rgba(42,30,20,.4);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:600px){.modal-bg{align-items:center;padding:20px}}
+.modal-bg.open{display:flex}
+.modal{background:var(--surf);width:100%;max-width:480px;border-radius:12px 12px 0 0;padding:20px 18px 32px;max-height:92vh;overflow-y:auto}
+@media(min-width:600px){.modal{border-radius:10px;padding:24px}}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;font-size:22px;color:var(--t3);cursor:pointer;padding:0 4px}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.fi,.fs,.fta{width:100%;border:1px solid var(--border);border-radius:5px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--surf);outline:none}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--t2)}
+.fs{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%23A89880'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+.fta{resize:vertical;min-height:80px;line-height:1.6;font-size:14px}
+.modal-foot{display:flex;gap:8px;margin-top:18px}
+.btn-cancel{flex:1;background:none;border:1px solid var(--border);border-radius:5px;padding:11px;font-family:'Inter',sans-serif;font-size:14px;color:var(--t2);cursor:pointer}
+.btn-save{flex:2;background:var(--acc);color:#fff;border:none;border-radius:5px;padding:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<nav class="site-nav"><div class="site-nav-inner">
+  <a href="./index.html">Home</a>
+  <a href="./mazeij-calendar-v2.html">Calendar</a>
+  <a href="./mazeij-spots.html" class="active">My Spots</a>
+  <a href="./mazeij-travel.html">Travel</a>
+  <a href="./mazeij-grocery.html">Grocery</a>
+  <a href="./mazeij-lists.html">My Lists</a>
+</div></nav>
+<div class="page">
+  <div class="page-title">My <strong>Spots</strong></div>
+  <div class="filter-row" id="type-filters"></div>
+  <div class="filter-row" id="area-filters"></div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-confirmed" onclick="setTab('confirmed')">Confirmed</button>
+    <button class="tab-btn" id="tab-try" onclick="setTab('try')">Want to Try</button>
+  </div>
+  <div class="spots-grid" id="spots-grid"></div>
+</div>
+<button class="fab" onclick="openAdd()">+</button>
+<div class="modal-bg" id="modal-bg" onclick="bgClick(event)">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">Add a spot</span>
+      <button class="modal-close" onclick="closeModal()">&#215;</button>
+    </div>
+    <input type="hidden" id="edit-id">
+    <div class="fg"><label class="fl">Name</label><input class="fi" type="text" id="f-name" placeholder="Restaurant or cafe name"></div>
+    <div class="fg"><label class="fl">Address</label><input class="fi" type="text" id="f-addr" placeholder="Address or area"></div>
+    <div class="fg"><label class="fl">Type</label>
+      <select class="fs" id="f-type">
+        <option value="burrito">Burritos &amp; Tacos</option>
+        <option value="coffee">Coffee</option>
+        <option value="burger">Burgers</option>
+        <option value="biscuit">Biscuits</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Area</label>
+      <select class="fs" id="f-area">
+        <option value="local">Local</option>
+        <option value="coronado">Coronado &amp; San Diego</option>
+        <option value="palmdesert">Palm Desert</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Status</label>
+      <select class="fs" id="f-status">
+        <option value="confirmed">Confirmed — been here, liked it</option>
+        <option value="try">Want to Try</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">What to order / notes</label><textarea class="fta" id="f-order" placeholder="What to order, any notes about the visit…"></textarea></div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveSpot()">Save</button>
+    </div>
+  </div>
+</div>
+<script>
+const TYPE_LABELS = { burrito:'Burritos & Tacos', coffee:'Coffee', burger:'Burgers', biscuit:'Biscuits', other:'Other' };
+const TYPE_COLORS = { burrito:'#A04E22', coffee:'#8B6914', burger:'#1E5A52', biscuit:'#8B2E2E', other:'#7A6A5A' };
+const AREA_LABELS = { local:'Local', coronado:'Coronado & San Diego', palmdesert:'Palm Desert' };
+
+
+let spots = [];
+let currentTab = 'confirmed';
+let activeType = 'all';
+let activeArea = 'all';
+
+function load() {
+  try { const s = localStorage.getItem('mz-spots'); spots = s ? JSON.parse(s) : []; }
+  catch(e) { spots = []; }
+}
+function save() { try { localStorage.setItem('mz-spots', JSON.stringify(spots)); } catch(e){} }
+function uid() { return 'sp'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+function buildFilters() {
+  const tf = document.getElementById('type-filters');
+  const af = document.getElementById('area-filters');
+  tf.innerHTML = ['all',...Object.keys(TYPE_LABELS)].map(t =>
+    `<div class="chip ${activeType===t?'active':''}" onclick="setTypeFilter('${t}')">${t==='all'?'All types':TYPE_LABELS[t]}</div>`
+  ).join('');
+  af.innerHTML = ['all',...Object.keys(AREA_LABELS)].map(a =>
+    `<div class="chip ${activeArea===a?'active':''}" onclick="setAreaFilter('${a}')">${a==='all'?'All areas':AREA_LABELS[a]}</div>`
+  ).join('');
+}
+
+function setTypeFilter(t) { activeType=t; buildFilters(); renderSpots(); }
+function setAreaFilter(a) { activeArea=a; buildFilters(); renderSpots(); }
+function setTab(t) {
+  currentTab=t;
+  document.getElementById('tab-confirmed').classList.toggle('active', t==='confirmed');
+  document.getElementById('tab-try').classList.toggle('active', t==='try');
+  renderSpots();
+}
+
+function renderSpots() {
+  const list = spots.filter(s =>
+    s.status === currentTab &&
+    (activeType==='all' || s.type===activeType) &&
+    (activeArea==='all' || s.area===activeArea)
+  );
+  const grid = document.getElementById('spots-grid');
+  if (!list.length) { grid.innerHTML = `<div class="empty-state">No spots here yet.</div>`; return; }
+  grid.innerHTML = list.map(s => {
+    const color = TYPE_COLORS[s.type] || '#7A6A5A';
+    const tryBtn = s.status==='try' ? `<button class="spot-act primary" onclick="markVisited('${s.id}')">Mark as visited</button>` : '';
+    return `<div class="spot-card ${s.status}" style="border-left-color:${color};">
+      <div class="spot-inner">
+        <div class="spot-type" style="color:${color};">${TYPE_LABELS[s.type]||s.type}</div>
+        <div class="spot-area-tag">${AREA_LABELS[s.area]||s.area}</div>
+        <div class="spot-name">${s.name}</div>
+        <div class="spot-addr">${s.address}</div>
+        ${s.order?`<div class="spot-order-label">What to order</div><div class="spot-order">${s.order}</div>`:''}
+        <div class="spot-actions">
+          ${tryBtn}
+          <button class="spot-act" onclick="openEdit('${s.id}')">Edit</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markVisited(id) {
+  const s = spots.find(x=>x.id===id); if(!s) return;
+  s.status='confirmed'; save(); setTab('confirmed');
+}
+
+function openAdd() {
+  document.getElementById('edit-id').value='';
+  document.getElementById('modal-title-text').textContent='Add a spot';
+  document.getElementById('f-name').value='';
+  document.getElementById('f-addr').value='';
+  document.getElementById('f-type').value='burrito';
+  document.getElementById('f-area').value='local';
+  document.getElementById('f-status').value='confirmed';
+  document.getElementById('f-order').value='';
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function openEdit(id) {
+  const s = spots.find(x=>x.id===id); if(!s) return;
+  document.getElementById('edit-id').value=s.id;
+  document.getElementById('modal-title-text').textContent='Edit spot';
+  document.getElementById('f-name').value=s.name;
+  document.getElementById('f-addr').value=s.address;
+  document.getElementById('f-type').value=s.type;
+  document.getElementById('f-area').value=s.area;
+  document.getElementById('f-status').value=s.status;
+  document.getElementById('f-order').value=s.order||'';
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+function bgClick(e) { if(e.target===document.getElementById('modal-bg')) closeModal(); }
+
+function saveSpot() {
+  const name = document.getElementById('f-name').value.trim();
+  if(!name) { alert('Name is required.'); return; }
+  const id = document.getElementById('edit-id').value;
+  const spot = { id:id||uid(), name, address:document.getElementById('f-addr').value.trim(), type:document.getElementById('f-type').value, area:document.getElementById('f-area').value, status:document.getElementById('f-status').value, order:document.getElementById('f-order').value.trim() };
+  if(id) { spots = spots.map(s=>s.id===id?spot:s); }
+  else spots.push(spot);
+  save(); closeModal();
+  setTab(spot.status);
+}
+
+load(); buildFilters(); renderSpots();
+</script>
+</body>
+</html>

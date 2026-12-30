@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mäzeij</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5EEE2;--surf:#FDFAF4;--border:#D8CFC2;--text:#2A1E14;--t2:#7A6A5A;--t3:#A89880;--acc:#A04E22}
+html,body{font-family:'Inter',sans-serif;background:#2A1E14;color:var(--text);min-height:100%;-webkit-font-smoothing:antialiased}
+
+/* ── Header ── */
+.header{background:#2A1E14;padding:calc(env(safe-area-inset-top,0px) + 36px) 24px 26px}
+.eyebrow{font-size:9px;color:rgba(232,201,160,.58);letter-spacing:.2em;text-transform:uppercase;font-family:'Inter',sans-serif;font-weight:500;margin-bottom:10px}
+.brand{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:#fff;line-height:1;letter-spacing:-.01em}
+.brand em{font-weight:400;font-style:italic;color:#EDD89A}
+.gold-line{width:100%;height:1px;background:linear-gradient(90deg,#C9A84C 0%,rgba(201,168,76,.2) 60%,transparent 100%);margin-top:20px;opacity:.6}
+
+/* ── Body ── */
+.body{background:var(--bg);padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 48px)}
+.date-line{font-family:'Inter',sans-serif;font-size:11px;color:var(--t3);margin-bottom:22px;letter-spacing:.02em}
+.sect-label{font-size:9px;font-weight:700;color:var(--acc);letter-spacing:.16em;text-transform:uppercase;margin-bottom:2px;font-family:'Inter',sans-serif}
+
+/* ── Cards ── */
+.card{display:flex;align-items:flex-start;gap:16px;padding:16px 0;text-decoration:none;border-bottom:1px solid var(--border);-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.card:last-child{border-bottom:none}
+.card:active{opacity:.65}
+.card-rule{flex-shrink:0;height:1.5px;width:22px;margin-top:12px;border-radius:1px}
+.card-body{flex:1;min-width:0}
+.card-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--text);line-height:1.1;margin-bottom:3px}
+.card-desc{font-size:12px;color:var(--t2);line-height:1.5;font-family:'Inter',sans-serif}
+
+.section{margin-bottom:4px}
+.section+.section{margin-top:20px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<header class="header" role="banner">
+  <div class="eyebrow">Planning Suite</div>
+  <div class="brand">Mäzeij <em>Planning</em></div>
+  <div class="gold-line" role="presentation"></div>
+</header>
+
+<main class="body">
+  <div class="date-line" id="date-line" aria-live="polite"></div>
+
+  <div class="section">
+    <div class="sect-label">Planning</div>
+    <a class="card" href="./mazeij-calendar-v2.html" aria-label="Calendar — deadlines, grants, conferences, RFPs, time off, and priorities">
+      <div class="card-rule" style="background:#A04E22;" role="presentation"></div>
+      <div class="card-body">
+        <div class="card-title">Calendar</div>
+        <div class="card-desc">Deadlines, grants, conferences, RFPs, time off, and priorities</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="section">
+    <div class="sect-label">Life</div>
+    <a class="card" href="./mazeij-grocery.html" aria-label="Grocery — staples by store and this week's list">
+      <div class="card-rule" style="background:#2E6E60;" role="presentation"></div>
+      <div class="card-body">
+        <div class="card-title">Grocery</div>
+        <div class="card-desc">Staples by store and this week's list</div>
+      </div>
+    </a>
+    <a class="card" href="./mazeij-lists.html" aria-label="My Lists — Christmas, holiday shopping, and wish list">
+      <div class="card-rule" style="background:#8B2E2E;" role="presentation"></div>
+      <div class="card-body">
+        <div class="card-title">My Lists</div>
+        <div class="card-desc">Christmas, holiday shopping, and wish list</div>
+      </div>
+    </a>
+    <a class="card" href="./mazeij-spots.html" aria-label="My Spots — food places by area, confirmed and want to try">
+      <div class="card-rule" style="background:#8B6914;" role="presentation"></div>
+      <div class="card-body">
+        <div class="card-title">My Spots</div>
+        <div class="card-desc">Food places by area — confirmed and want to try</div>
+      </div>
+    </a>
+    <a class="card" href="./mazeij-travel.html" aria-label="Travel — packing checklist and trip food notes">
+      <div class="card-rule" style="background:#3A5F7A;" role="presentation"></div>
+      <div class="card-body">
+        <div class="card-title">Travel</div>
+        <div class="card-desc">Packing checklist and trip food notes</div>
+      </div>
+    </a>
+  </div>
+</main>
+
+<script>
+const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const n=new Date();
+document.getElementById('date-line').textContent=`${D[n.getDay()]}, ${M[n.getMonth()]} ${n.getDate()}`;
+</script>
+</body>
+</html>
