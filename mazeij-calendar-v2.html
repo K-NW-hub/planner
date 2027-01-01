@@ -394,6 +394,10 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
   .mg-wday{padding:7px 2px}
   .month-grid .echip{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:9px;line-height:1.2;padding:3px 2px 3px 4px}
 }
+.kind-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:12px;color:var(--t2);margin:12px 0}
+.kind-key span{display:inline-flex;align-items:center;gap:6px}
+.kind-key i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.lead-btn{min-height:40px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:0 12px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -408,6 +412,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 <body>
 <nav class="site-nav" aria-label="Planning Suite"><div class="site-nav-inner">
   <a href="./index.html">Home</a>
+  <a href="./mazeij-day.html">My Day</a>
   <a href="./mazeij-calendar-v2.html" class="active" aria-current="page">Calendar</a>
   <a href="./mazeij-spots.html">My Spots</a>
   <a href="./mazeij-travel.html">Travel</a>
@@ -429,7 +434,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
       <button class="bd-btn" onclick="openBrainDump()">Brain dump</button>
     </nav>
     <div class="sb-cats">
-      <div class="sb-sect">Categories</div>
+      <div class="sb-sect">Colors</div>
       <div id="cat-legend"></div>
     </div>
     <div class="sb-upcoming">
@@ -467,7 +472,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
       <div class="panel-deadline" id="d-deadline"></div>
     </div>
     <div class="panel-body">
-      <div class="pfield" id="d-desc-w"><div class="pflabel">What they fund</div><div class="pfval" id="d-desc"></div></div>
+      <div class="pfield" id="d-desc-w"><div class="pflabel">Details</div><div class="pfval" id="d-desc"></div></div>
       <div class="pfield" id="d-link-w"><div class="pflabel">Link</div><div class="pfval" id="d-link"></div></div>
     </div>
     <div class="notes-sec">
@@ -640,6 +645,31 @@ function getCat(id) { return cats.find(c => c.id === id) || { name:'Uncategorize
 function catColor(id) { return getCat(id).color; }
 function catBg(id)    { return hexToBg(catColor(id)); }
 function catName(id)  { return getCat(id).name; }
+
+// Kind of entry, read from the start of the title the feed sends
+const KINDS = {
+  due:     { name:'Deadline',       color:'#B3261E' },
+  target:  { name:'My target date', color:'#8A6200' },
+  meeting: { name:'Meeting',        color:'#1F5FA8' },
+  lead:    { name:'Undecided bid',  color:'#6B6B6B' },
+};
+function kindOf(ev) {
+  const t = ev.title || '';
+  return /^Lead due:/i.test(t) ? 'lead' : /^(?:Due|Bid date):/i.test(t) ? 'due' : /^(?:Target|Watch):/i.test(t) ? 'target' : /^Bid meeting:/i.test(t) ? 'meeting' : '';
+}
+function evInfo(ev)  { return KINDS[kindOf(ev)] || getCat(ev.category); }
+function evTitle(ev) { return kindOf(ev) ? ev.title.replace(/^[^:]+:\s*/,'') : ev.title; }
+let showLeads = false;
+try { showLeads = localStorage.getItem('mzsys-leads') === '1'; } catch(e) {}
+function shown() { return showLeads ? events : events.filter(e => kindOf(e) !== 'lead'); }
+function toggleLeads() { showLeads = !showLeads; try { localStorage.setItem('mzsys-leads', showLeads?'1':'0'); } catch(e) {} render(); }
+function leadBtn() {
+  const n = events.filter(e => kindOf(e)==='lead' && e.date>=todayDS()).length;
+  return n ? `<button class="lead-btn" onclick="toggleLeads()" aria-pressed="${showLeads}">${showLeads?'Hide':'Show'} undecided bids (${n})</button>` : '';
+}
+function kindKey() {
+  return '<div class="kind-key">' + Object.keys(KINDS).filter(k => k!=='lead' || showLeads).map(k => `<span><i style="background:${KINDS[k].color}"></i>${KINDS[k].name}</span>`).join('') + leadBtn() + '</div>';
+}
 
 // ── Local storage ─────────────────────────────────────────────────────────────
 function loadLocal() {
@@ -1010,7 +1040,7 @@ function daysUntil(ds) {
   return Math.round((parseDate(ds)-t)/86400000);
 }
 function urg(ds) { const d=daysUntil(ds); if(d<0)return''; if(d<=7)return'urg'; if(d<=30)return'soon'; return''; }
-function evOn(ds) { return events.filter(ev=>ev.date===ds); }
+function evOn(ds) { return shown().filter(ev=>ev.date===ds); }
 function fmtDate(ds) { const d=parseDate(ds); return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
 
 // ── View management ────────────────────────────────────────────────────────────
@@ -1079,9 +1109,9 @@ function renderOverview() {
   const cds = toDS(cut.getFullYear(), cut.getMonth(), cut.getDate());
   const DNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-  const overdue  = events.filter(ev=>ev.date<tds).sort((a,b)=>b.date.localeCompare(a.date));
-  const thisWeek = events.filter(ev=>ev.date>=tds&&ev.date<=wds).sort((a,b)=>a.date.localeCompare(b.date));
-  const upcoming = events.filter(ev=>ev.date>wds&&ev.date<=cds).sort((a,b)=>a.date.localeCompare(b.date));
+  const overdue  = shown().filter(ev=>ev.date<tds).sort((a,b)=>b.date.localeCompare(a.date));
+  const thisWeek = shown().filter(ev=>ev.date>=tds&&ev.date<=wds).sort((a,b)=>a.date.localeCompare(b.date));
+  const upcoming = shown().filter(ev=>ev.date>wds&&ev.date<=cds).sort((a,b)=>a.date.localeCompare(b.date));
 
   const dateLabel = `${DNAMES[today.getDay()]}, ${MONTHS[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}`;
 
@@ -1089,6 +1119,7 @@ function renderOverview() {
     <div class="ov-hdr">
       <div class="ov-today">${dateLabel}</div>
       <div class="ov-headline">Here's what's <strong>coming up.</strong></div>
+      ${kindKey()}
     </div>`;
 
   if (overdue.length) {
@@ -1121,7 +1152,7 @@ function renderOverview() {
 }
 
 function ovCard(ev, forceUrg) {
-  const cat = getCat(ev.category);
+  const cat = evInfo(ev);
   const d   = parseDate(ev.date);
   const du  = daysUntil(ev.date);
   const ul  = forceUrg || urg(ev.date);
@@ -1137,7 +1168,7 @@ function ovCard(ev, forceUrg) {
     </div>
     <div class="ov-card-body">
       <div class="ov-card-cat" style="color:${cat.color};">${cat.name}</div>
-      <div class="ov-card-title">${ev.title}</div>
+      <div class="ov-card-title">${evTitle(ev)}</div>
       <div class="ov-card-meta">${badge}${desc}</div>
     </div>
   </div>`;
@@ -1161,7 +1192,7 @@ function renderAnnual() {
       const ds = toDS(y,m,d);
       const isT = ds===today;
       const evs = evOn(ds);
-      const dots = evs.slice(0,3).map(ev=>`<div class="mm-dot" style="background:${catColor(ev.category)}"></div>`).join('');
+      const dots = evs.slice(0,3).map(ev=>`<div class="mm-dot" style="background:${evInfo(ev).color}"></div>`).join('');
       html += `<div class="mm-dc${isT?' today':''}" onclick="goToMonth(${y},${m})">
         <div class="mm-dn">${d}</div>
         <div class="mm-dots">${dots}</div>
@@ -1199,7 +1230,7 @@ function renderMonth() {
     html+=dayCell(ds,d,true,false);
   }
   html+='</div>';
-  document.getElementById('cal-body').innerHTML=html;
+  document.getElementById('cal-body').innerHTML=kindKey()+html;
 }
 
 function dayCell(ds,num,other,isToday) {
@@ -1207,9 +1238,9 @@ function dayCell(ds,num,other,isToday) {
   let chips='';
   evs.slice(0,3).forEach(ev => {
     const u=urg(ev.date);
-    const bg=catBg(ev.category), cc=catColor(ev.category);
-    chips+=`<div class="echip${u?' '+u+'-outline':''}" style="background:${bg};color:${cc};border-left-color:${cc};"
-      onclick="event.stopPropagation();openDetail('${ev.id}')" title="${ev.title}">${ev.title}</div>`;
+    const cc=evInfo(ev).color, bg=hexToBg(cc);
+    chips+=`<div class="echip" style="background:${bg};color:${cc};border-left-color:${cc};"
+      onclick="event.stopPropagation();openDetail('${ev.id}')" title="${evInfo(ev).name}: ${evTitle(ev)}">${evTitle(ev)}</div>`;
   });
   if (evs.length>3) chips+=`<div class="more-chips">+${evs.length-3} more</div>`;
   return `<div class="day-cell${other?' other':''}${isToday?' today':''}" onclick="dayClick(event,'${ds}')">
@@ -1239,23 +1270,23 @@ function renderWeek() {
       </div>
       <div class="wc-events">`;
     dayEvs.forEach(ev => {
-      const cc=catColor(ev.category), bg=catBg(ev.category);
+      const cc=evInfo(ev).color, bg=hexToBg(cc);
       html+=`<div class="wc-event" style="background:${bg};border-left-color:${cc};" onclick="openDetail('${ev.id}')">
-        <div class="wc-etitle" style="color:${cc};">${ev.title}</div>
-        <div class="wc-esub">${catName(ev.category)}</div>
+        <div class="wc-etitle" style="color:${cc};">${evTitle(ev)}</div>
+        <div class="wc-esub">${evInfo(ev).name}</div>
       </div>`;
     });
     html+=`</div><div class="wc-add"><button class="wc-add-btn" onclick="openAddModal('${ds}')">+ Add</button></div>
     </div>`;
   }
   html+='</div>';
-  document.getElementById('cal-body').innerHTML=html;
+  document.getElementById('cal-body').innerHTML=kindKey()+html;
 }
 
 function renderUpcoming() {
   const today=new Date(); today.setHours(0,0,0,0);
   const cutoff=new Date(today.getTime()+30*86400000);
-  const list=events
+  const list=shown()
     .filter(ev => { const d=parseDate(ev.date); return d>=today && d<=cutoff; })
     .sort((a,b)=>a.date.localeCompare(b.date));
   const el=document.getElementById('upcoming-list');
@@ -1265,9 +1296,9 @@ function renderUpcoming() {
     const d=parseDate(ev.date);
     const dTxt=du===0?'Today':du===1?'Tomorrow':`${du}d`;
     return `<div class="upitem" onclick="openDetail('${ev.id}')">
-      <div class="upitem-title">${ev.title}</div>
+      <div class="upitem-title">${evTitle(ev)}</div>
       <div class="upitem-meta">
-        <div class="up-dot" style="background:${catColor(ev.category)}"></div>
+        <div class="up-dot" style="background:${evInfo(ev).color}"></div>
         <span>${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}</span>
         <span class="up-days ${u}">${dTxt}</span>
       </div>
@@ -1276,7 +1307,8 @@ function renderUpcoming() {
 }
 
 function renderCatLegend() {
-  document.getElementById('cat-legend').innerHTML = cats.map(c =>
+  const used = cats.filter(c => events.some(e => !kindOf(e) && e.category===c.id));
+  document.getElementById('cat-legend').innerHTML = Object.keys(KINDS).filter(k => k!=='lead'||showLeads).map(k => KINDS[k]).concat(used).map(c =>
     `<div class="cat-leg"><div class="cat-leg-dot" style="background:${c.color}"></div><div class="cat-leg-name">${c.name}</div></div>`
   ).join('');
 }
@@ -1285,10 +1317,10 @@ function renderCatLegend() {
 function openDetail(id) {
   const ev=events.find(e=>e.id===id); if (!ev) return;
   activeId=id;
-  const cat=getCat(ev.category);
+  const cat=evInfo(ev);
   document.getElementById('d-cat').textContent=cat.name;
   document.getElementById('d-cat').style.color=cat.color;
-  document.getElementById('d-title').textContent=ev.title;
+  document.getElementById('d-title').textContent=evTitle(ev);
 
   const du=daysUntil(ev.date), u=urg(ev.date);
   let dl=`<strong>${fmtDate(ev.date)}</strong>`;

@@ -52,6 +52,25 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 .wk-store{font-size:13px;font-weight:600;color:var(--acc);margin:16px 0 8px}
 .add-btn{background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:10px 16px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 
+.row-x{background:none;border:none;color:var(--t2);font-size:20px;line-height:1;min-width:40px;min-height:44px;cursor:pointer;flex-shrink:0}
+.row-e{background:none;border:none;color:var(--acc);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;min-height:44px;padding:0 6px;cursor:pointer;flex-shrink:0}
+.pv{background:#fff;border:2px solid var(--acc);border-radius:var(--radius);padding:12px;margin-top:12px}
+.pv-h{font-size:14px;font-weight:600;margin-bottom:2px}
+.pv-n{font-size:12px;color:var(--t2);margin-bottom:8px}
+.pv-r{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--s2)}
+.pv-r input[type=checkbox]{width:22px;height:22px;margin-top:11px;accent-color:var(--acc);flex-shrink:0}
+.pv-f{flex:1;min-width:0}
+.pv-f input,.pv-f select,.ed input,.ed select{width:100%;min-height:44px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:5px;padding:8px 10px;margin-bottom:6px}
+.pv-r.off .pv-f{opacity:.6}
+.pv-b{display:flex;gap:8px;margin-top:10px}
+.pv-b button,.ed button{flex:1;min-height:44px;border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--t2)}
+.pv-b .go,.ed .go{background:var(--acc);border-color:var(--acc);color:#fff}
+.ed{background:#fff;border:1px solid var(--acc);border-radius:var(--radius);padding:12px;margin-bottom:8px}
+.ed-b{display:flex;gap:8px}
+.undo{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:#2A1E14;color:#fff;border-radius:8px;padding:6px 8px 6px 16px;display:none;align-items:center;justify-content:space-between;font-size:14px;z-index:90}
+.undo.on{display:flex}
+.undo button{background:none;border:none;color:#EDD89A;font-size:14px;font-weight:600;min-height:44px;padding:0 12px;cursor:pointer;font-family:'Inter',sans-serif}
+
 /* Reminder items */
 .reminder-block{background:var(--surf);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin-bottom:8px}
 .reminder-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
@@ -78,6 +97,7 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 <body>
 <nav class="site-nav"><div class="site-nav-inner">
   <a href="./index.html">Home</a>
+  <a href="./mazeij-day.html">My Day</a>
   <a href="./mazeij-calendar-v2.html">Calendar</a>
   <a href="./mazeij-spots.html">My Spots</a>
   <a href="./mazeij-travel.html">Travel</a>
@@ -89,7 +109,6 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
   <div class="tabs">
     <button class="tab-btn" onclick="showTab('staples')">Staples</button>
     <button class="tab-btn active" onclick="showTab('weekly')">This Week</button>
-    <button class="tab-btn" onclick="showTab('friday')">For Claude Code</button>
   </div>
 
   <!-- Staples -->
@@ -100,9 +119,10 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
   <!-- Weekly -->
   <div class="tab-content active" id="tab-weekly">
     <div class="say-box">
-      <label for="say-in">Say or type what you need</label>
+      <label for="say-in">Say or type items only</label>
       <textarea class="say-in" id="say-in" placeholder="Costco: vitamin B12. Trader Joe's: oat milk, almond milk, and vitamin C."></textarea>
-      <button class="add-btn" onclick="addSaid()">Add to my list</button>
+      <button class="add-btn" onclick="checkSaid()">Show me what you heard</button>
+      <div id="pv"></div>
       <div class="say-msg" id="say-msg" role="status"></div>
     </div>
     <div class="weekly-hdr">
@@ -115,29 +135,8 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
     <div id="weekly-items"></div>
   </div>
 
-  <!-- For Claude Code -->
-  <div class="tab-content" id="tab-friday">
-    <div class="prompt-box">
-      <div class="prompt-label">Claude Code — grocery alert integration</div>
-      <div class="prompt-text" style="font-size:13px;line-height:1.75;white-space:pre-wrap;">Build a Friday check-in alert that reads from this grocery file and notifies the user of what she needs for the week.
-
-Requirements:
-
-1. Read staples and weekly list from this file's localStorage (keys: mz-weekly). Compare against expected staples list.
-
-2. Deliver a Friday alert — determine whether to use SMS, email, or push notification. Document recurring cost and setup before implementing.
-
-3. The alert message should list this week's items by store, flag any staples not recently restocked, and prompt: "What do you need this week?"
-
-4. This HTML file is the source of truth. The alert system reads from it — it does not duplicate or replace the data.
-
-5. Test on one Friday before making it recurring. Confirm the user receives it and can act on it directly.
-
-6. Mobile and desktop: the grocery file must be fully functional on both. All tap targets minimum 44px. No horizontal scroll on mobile.</div>
-      <div class="prompt-note" style="font-size:11px;color:var(--t3);margin-top:12px;line-height:1.6;">This is a handover to Claude Code. The alert integration is out of scope for this HTML file — Claude Code handles scheduling, notification delivery, and system connection.</div>
-    </div>
-  </div>
 </div>
+<div class="undo" id="undo" role="status"><span id="undo-t"></span><button onclick="doUndo()">Undo</button></div>
 
 <script>
 const DEFAULT_WEEKLY = [];
@@ -154,30 +153,67 @@ function uid() { return 'w'+Date.now().toString(36)+(uidN++).toString(36); }
 
 function showTab(t) {
   document.querySelectorAll('.tab-btn').forEach((b,i) => {
-    const names=['staples','weekly','friday'];
+    const names=['staples','weekly'];
     b.classList.toggle('active', names[i]===t);
   });
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   document.getElementById('tab-'+t).classList.add('active');
 }
 
+const NO_STORE = 'No store picked';
+let editing = null;
+function storeOptions(sel) {
+  const all = [...new Set(weekly.map(w=>w.store).concat((staples().stores||[]).map(s=>s.store), STORES.map(s=>s[0]), [sel]).filter(Boolean))].sort();
+  return `<option value="">${NO_STORE}</option>` + all.map(s=>`<option${s===sel?' selected':''}>${esc(s)}</option>`).join('') + '<option value="+">Another store…</option>';
+}
+function pickStore(el, was) {
+  if(el.value !== '+') return el.value;
+  const n = (prompt('Which store?')||'').trim();
+  el.innerHTML = storeOptions(n || was); el.value = n || was; return el.value;
+}
 function renderWeekly() {
   const el = document.getElementById('weekly-items');
-  if(!weekly.length) { el.innerHTML='<div style="color:var(--t3);font-size:13px;padding:8px 0;">Nothing on the list yet.</div>'; return; }
+  if(!weekly.length) { el.innerHTML='<div style="color:var(--t2);font-size:13px;padding:8px 0;">Nothing on the list yet.</div>'; return; }
   const groups = [];
   weekly.forEach(w => {
-    const s = w.store || 'Any store';
+    const s = w.store || NO_STORE;
     let g = groups.find(g => g.s === s);
     if(!g) groups.push(g = {s, items:[]});
     g.items.push(w);
   });
-  groups.sort((a,b) => (a.s==='Any store') - (b.s==='Any store'));
-  el.innerHTML = groups.map(g => `<div class="wk-store">${esc(g.s)}</div>` + g.items.map(w => `
+  groups.sort((a,b) => (a.s===NO_STORE) - (b.s===NO_STORE));
+  el.innerHTML = groups.map(g => `<div class="wk-store">${esc(g.s)}</div>` + g.items.map(w => w.id===editing ? `
+    <div class="ed">
+      <input id="ed-i" aria-label="Item" value="${esc(w.item)}">
+      <select id="ed-s" aria-label="Store" onchange="pickStore(this,'')">${storeOptions(w.store||'')}</select>
+      <div class="ed-b"><button onclick="editing=null;renderWeekly()">Cancel</button><button class="go" onclick="saveEdit('${esc(w.id)}')">Save</button></div>
+    </div>` : `
     <div class="check-item" onclick="toggleWeekly('${esc(w.id)}')">
       <div class="check-box ${w.done?'checked':''}"></div>
       <div class="check-body"><div class="check-label ${w.done?'done':''}">${esc(w.item)}</div></div>
+      <button class="row-e" onclick="event.stopPropagation();editing='${esc(w.id)}';renderWeekly()" aria-label="Edit ${esc(w.item)}">Edit</button>
+      <button class="row-x" onclick="event.stopPropagation();delWeekly('${esc(w.id)}')" aria-label="Delete ${esc(w.item)}">&#215;</button>
     </div>`).join('')).join('');
 }
+function saveEdit(id) {
+  const w = weekly.find(x=>x.id===id), v = document.getElementById('ed-i').value.trim();
+  if(w && v) { w.item = v; w.store = document.getElementById('ed-s').value.replace('+',''); saveWeekly(); }
+  editing = null; renderWeekly();
+}
+function delWeekly(id) {
+  const i = weekly.findIndex(x=>x.id===id); if(i<0) return;
+  const w = weekly.splice(i,1)[0]; saveWeekly(); renderWeekly();
+  offerUndo(w.item, () => { weekly.splice(i,0,w); saveWeekly(); renderWeekly(); });
+}
+
+// Deleting never asks twice; Undo stays up for 8 seconds
+let undoT=null, undoFn=null;
+function offerUndo(label, fn) {
+  const u=document.getElementById('undo'); undoFn=fn;
+  document.getElementById('undo-t').textContent='Deleted '+label; u.classList.add('on');
+  clearTimeout(undoT); undoT=setTimeout(()=>u.classList.remove('on'),8000);
+}
+function doUndo() { document.getElementById('undo').classList.remove('on'); if(undoFn) undoFn(); undoFn=null; }
 
 function toggleWeekly(id) {
   const w = weekly.find(x=>x.id===id); if(!w) return;
@@ -200,10 +236,13 @@ const STORES = [["Trader Joe's","trader joe'?s?"],['Costco','costco'],['Sprouts'
   ['Farmers Market',"(?:the )?farmer'?s'? market"],['Whole Foods','whole foods'],['Target','target'],['Walmart','walmart'],['Albertsons',"albertson'?s"],
   ['Pavilions','pavilions'],['Aldi','aldi'],['CVS','cvs'],['Walgreens','walgreens'],['Amazon','amazon']];
 const STORE_RE = '(?:vons or ralph\'?s|' + STORES.map(s=>s[1]).join('|') + ')';
-const FILLER = /^(?:okay|ok|so|um|uh|and|also|plus|then|well|please|hey|i'm|i am|we're|we are|i've|i|we|you|can|could|need|needs|to|want|would like|out of|running|low on|have|get|buy|go|stop by|pick up|grab|add|put|some|more|my|our)\b[\s:,-]*/i;
+const FILLER = /^(?:i'll|we'll|i'd like|i'd|okay|ok|so|um|uh|and|also|plus|then|well|please|hey|i'm|i am|we're|we are|i've|i|we|you|can|could|need|needs|to|want|would like|out of|running|low on|have|get|buy|go|stop by|pick up|grab|add|put|some|more|my|our)\b[\s:,-]*/i;
 const TAIL = /[\s,]*\b(?:right now|please|too|as well|this week|again|also)$/i;
 const KEEP = ['half and half','mac and cheese','macaroni and cheese','salt and pepper','peanut butter and jelly','rice and beans','chips and salsa'];
 
+// Words that mean a sentence, not something to buy
+const CHAT = /(?:\b(?:it|its|that|this|those|these|what|why|how|who|because|make sure|remove|move|delete|change|dont|didnt|doesnt|not|list|lists|categor\w+|happen\w*|will|is|are|was|usually|weekend|know|mean|like|any store|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b|'ll\b|n't\b)/i;
+function isChat(raw, item) { return CHAT.test(raw.replace(/^\s*(?:and\s+|so\s+)?(?:i|we)'(?:ll|m|re)\s+(?=get|need|buy|grab|pick up|out of|low on)/i,'')) || item.split(/\s+/).length > 6; }
 function staples() { try { return JSON.parse(localStorage.getItem('mz-staples')) || {}; } catch(e) { return {}; } }
 function words(s) { return s.toLowerCase().split('—')[0].replace(/['’]/g,'').split(/[^a-z0-9]+/).filter(Boolean).map(w => w.length>3 ? w.replace(/(?<!s)s$/,'') : w); }
 function same(a,b) { return words(a).join(' ') === words(b).join(' '); }
@@ -246,22 +285,43 @@ function parseSaid(text) {
         batch.forEach(b => { if(!b.set) { b.store = store; b.set = true; } });
       }
       s = s.replace(/\u0001/g,'and');
-      if(s) batch.push({item:s.charAt(0).toUpperCase()+s.slice(1), store, set});
+      if(s) batch.push({item:s.charAt(0).toUpperCase()+s.slice(1), store, set, chat:isChat(part, s)});
     });
     out.push(...batch);
   });
-  return out.map(b => ({item:b.item, store:b.store || usualStore(b.item)}));
+  return out.map(b => ({item:b.item, store:b.store || usualStore(b.item), on:!b.chat}));
+}
+// Nothing is saved until she taps Add
+let pending = [];
+function keepPending() { try { if(pending.length) localStorage.setItem('mzsys-pend',JSON.stringify(pending)); else localStorage.removeItem('mzsys-pend'); } catch(e){} }
+function checkSaid() {
+  pending = parseSaid(document.getElementById('say-in').value);
+  document.getElementById('say-msg').textContent = pending.length ? '' : 'Say or type at least one item first.';
+  keepPending(); renderPending();
+}
+function renderPending() {
+  const el = document.getElementById('pv');
+  if(!pending.length) { el.innerHTML=''; return; }
+  const n = pending.filter(p=>p.on).length, off = pending.length - n;
+  el.innerHTML = `<div class="pv"><div class="pv-h">Is this right?</div>
+    <div class="pv-n">Nothing is saved yet. Fix a word, change the store, or tap × to drop it.${off?' Unticked lines sounded like a sentence and will be left out.':''}</div>` +
+    pending.map((p,i) => `<div class="pv-r ${p.on?'':'off'}">
+      <input type="checkbox" aria-label="Add ${esc(p.item)}" ${p.on?'checked':''} onchange="pending[${i}].on=this.checked;keepPending();renderPending()">
+      <div class="pv-f"><input aria-label="Item" value="${esc(p.item)}" oninput="pending[${i}].item=this.value;keepPending()">
+      ${p.on?`<select aria-label="Store" onchange="pending[${i}].store=pickStore(this,pending[${i}].store);keepPending()">${storeOptions(p.store)}</select>`:''}</div>
+      <button class="row-x" aria-label="Drop ${esc(p.item)}" onclick="pending.splice(${i},1);keepPending();renderPending()">&#215;</button></div>`).join('') +
+    `<div class="pv-b"><button onclick="pending=[];keepPending();renderPending()">Cancel</button><button class="go" onclick="addSaid()" ${n?'':'disabled style="opacity:.5"'}>Add ${n}</button></div></div>`;
 }
 function addSaid() {
-  const box = document.getElementById('say-in'), msg = document.getElementById('say-msg');
-  const found = parseSaid(box.value); let added = 0, had = 0;
-  if(!found.length) { msg.textContent = 'Say or type at least one item first.'; return; }
-  found.forEach(f => {
-    const w = weekly.find(w => same(w.item,f.item) && (!f.store || !w.store || w.store===f.store));
+  const box = document.getElementById('say-in'), msg = document.getElementById('say-msg'); let added = 0, had = 0;
+  pending.filter(p => p.on && p.item.trim()).forEach(f => {
+    const item = f.item.trim();
+    const w = weekly.find(w => same(w.item,item) && (!f.store || !w.store || w.store===f.store));
     if(w && !w.done) { had++; return; }
-    if(w) w.done = false; else weekly.push({id:uid(),item:f.item,store:f.store,done:false});
+    if(w) w.done = false; else weekly.push({id:uid(),item,store:f.store,done:false});
     added++;
   });
+  pending = []; keepPending(); renderPending();
   saveWeekly(); renderWeekly(); box.value=''; draft('');
   msg.textContent = 'Added ' + added + '.' + (had ? ' ' + had + ' already on your list.' : '');
 }
@@ -269,20 +329,29 @@ function addSaid() {
 function draft(v) { try { if(v) localStorage.setItem('mzsys-say',v); else localStorage.removeItem('mzsys-say'); } catch(e){} }
 
 function esc(s) { return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function delStaple(kind, a, b) {
+  const was = localStorage.getItem('mz-staples'), d = JSON.parse(was);
+  const gone = kind==='stores' ? d.stores[a].items.splice(b,1)[0] : d.reminders.splice(a,1)[0].name;
+  if(kind==='stores' && !d.stores[a].items.length) d.stores.splice(a,1);
+  localStorage.setItem('mz-staples', JSON.stringify(d)); renderStaples();
+  offerUndo(gone, () => { localStorage.setItem('mz-staples', was); renderStaples(); });
+}
 function renderStaples() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem('mz-staples')); } catch(e) {}
   const el = document.getElementById('staples-body');
   if (!d) { el.innerHTML = '<div style="color:var(--t3);font-size:13px;padding:8px 0;">Nothing here yet.</div>'; return; }
-  el.innerHTML = (d.stores||[]).map(s => `
-    <div class="store-block"><div class="store-name">${esc(s.store)}</div>${(s.items||[]).map(i => `<div class="staple-item">${esc(i)}</div>`).join('')}</div>`).join('') +
-    ((d.reminders||[]).length ? `<div style="margin-top:16px;"><div class="store-name" style="padding:0 0 10px;border-bottom:none;font-size:13px;">Subscriptions and prescriptions</div>${d.reminders.map(r => `<div class="reminder-block"><div class="reminder-name">${esc(r.name)}</div><div class="reminder-note">${esc(r.note)}</div></div>`).join('')}</div>` : '');
+  el.innerHTML = (d.stores||[]).map((s,si) => `
+    <div class="store-block"><div class="store-name">${esc(s.store)}</div>${(s.items||[]).map((i,ii) => `<div class="staple-item"><span>${esc(i)}</span><button class="row-x" aria-label="Delete ${esc(i)}" onclick="delStaple('stores',${si},${ii})">&#215;</button></div>`).join('')}</div>`).join('') +
+    ((d.reminders||[]).length ? `<div style="margin-top:16px;"><div class="store-name" style="padding:0 0 10px;border-bottom:none;font-size:13px;">Subscriptions and prescriptions</div>${d.reminders.map((r,ri) => `<div class="reminder-block"><div class="reminder-name" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(r.name)}</span><button class="row-x" aria-label="Delete ${esc(r.name)}" onclick="delStaple('reminders',${ri})">&#215;</button></div><div class="reminder-note">${esc(r.note)}</div></div>`).join('')}</div>` : '');
 }
 
 renderStaples(); loadWeekly(); renderWeekly();
 const sayIn = document.getElementById('say-in');
 sayIn.value = localStorage.getItem('mzsys-say') || '';
 sayIn.addEventListener('input', () => draft(sayIn.value));
+try { pending = JSON.parse(localStorage.getItem('mzsys-pend')) || []; } catch(e) {}
+renderPending();
 </script>
 </body>
 </html>

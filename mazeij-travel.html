@@ -75,6 +75,7 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 <body>
 <nav class="site-nav"><div class="site-nav-inner">
   <a href="./index.html">Home</a>
+  <a href="./mazeij-day.html">My Day</a>
   <a href="./mazeij-calendar-v2.html">Calendar</a>
   <a href="./mazeij-spots.html">My Spots</a>
   <a href="./mazeij-travel.html" class="active">Travel</a>
@@ -142,6 +143,7 @@ function render(){
       return `<div class="check-item" onclick="toggleItem('${key}')">
         <div class="check-box ${ck?'on':''}"></div>
         <div class="check-label ${ck?'done':''}">${item}${isCust?'<span class="custom-tag">+</span>':''}</div>
+        <button style="background:none;border:none;color:var(--t2);font-size:20px;min-width:40px;min-height:40px;margin-left:auto;cursor:pointer" aria-label="Delete item" onclick="event.stopPropagation();delItem('${key}')">&#215;</button>
       </div>`;
     }).join('');
     return `<div class="section">
@@ -156,6 +158,14 @@ function render(){
   document.getElementById('prog-fill').style.width=total?`${Math.round(done/total*100)}%`:'0%';
 }
 
+function delItem(key){
+  const cut=key.lastIndexOf('|'), name=key.slice(0,cut), i=+key.slice(cut+1), s=DEFAULTS.find(x=>x.name===name);
+  const items=allItems(name,s.items); if(!confirm('Delete '+items[i]+'?'))return;
+  const marks=items.map((_,k)=>!!checked[name+'|'+k]); marks.splice(i,1);
+  if(i<s.items.length){s.items.splice(i,1);localStorage.setItem('mz-t-base',JSON.stringify(DEFAULTS));}else custom[name].splice(i-s.items.length,1);
+  items.forEach((_,k)=>delete checked[name+'|'+k]); marks.forEach((m,k)=>{if(m)checked[name+'|'+k]=true;});
+  save();render();
+}
 function toggleItem(key){checked[key]=!checked[key];save();render();}
 function toggleSect(name){collapsed[name]=!collapsed[name];render();}
 function resetAll(){if(!confirm('Reset all checkboxes?'))return;checked={};save();render();}

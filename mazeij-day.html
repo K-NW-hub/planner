@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Day</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5EEE2;--surf:#FDFAF4;--s2:#E8DFD0;--border:#D8CFC2;--text:#2A1E14;--t2:#7A6A5A;--t3:#A89880;--acc:#A04E22;--radius:7px}
+html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.site-nav{background:#2A1E14;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:50}
+.site-nav-inner{display:flex;gap:2px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.site-nav a{color:rgba(255,255,255,.60);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:4px;white-space:nowrap;font-weight:500}
+.site-nav a.active{background:var(--acc);color:#fff}
+.page{padding:20px 16px 80px;max-width:600px;margin:0 auto}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--text);margin-bottom:16px}
+.page-title strong{font-weight:600;color:var(--acc)}
+.tabs{display:flex;background:var(--s2);border-radius:var(--radius);padding:3px;margin-bottom:20px}
+.tab-btn{flex:1;padding:9px 8px;border:none;background:none;border-radius:5px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap}
+.tab-btn.active{background:var(--surf);color:var(--text)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Staples */
+.store-block{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.store-name{padding:12px 16px 10px;font-size:13px;font-weight:600;color:var(--acc);border-bottom:1px solid var(--border)}
+.staple-item{padding:10px 16px;border-bottom:1px solid var(--s2);font-size:13px;color:var(--t2);display:flex;justify-content:space-between;align-items:center}
+.staple-item:last-child{border-bottom:none}
+
+/* Weekly */
+.weekly-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.weekly-title{font-size:15px;font-weight:600;color:var(--text)}
+.reset-btn{background:none;border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;font-family:'Inter',sans-serif;font-size:12px;color:var(--t2);cursor:pointer}
+.check-item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.check-item:active{background:var(--s2)}
+.check-box{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box.checked{background:var(--acc);border-color:var(--acc)}
+.check-box.checked::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;display:block}
+.check-body{flex:1}
+.check-label{font-size:14px;color:var(--text);transition:color .15s}
+.check-label.done{text-decoration:line-through;color:var(--t3)}
+.check-store{font-size:11px;color:var(--t3);margin-top:1px}
+.say-box{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:20px}
+.say-box label{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:8px}
+.say-in{display:block;width:100%;min-height:96px;resize:vertical;border:1px solid var(--border);border-radius:var(--radius);padding:11px 12px;font-family:'Inter',sans-serif;font-size:16px;line-height:1.45;color:var(--text);background:#fff}
+.say-in:focus{outline:2px solid var(--acc);outline-offset:1px}
+.say-box .add-btn{width:100%;min-height:44px;margin-top:10px}
+.say-msg{font-size:12px;color:var(--t2);margin-top:8px;min-height:18px}
+.wk-btns{display:flex;gap:8px}
+.wk-btns .reset-btn{min-height:44px}
+.wk-store{font-size:13px;font-weight:600;color:var(--acc);margin:16px 0 8px}
+.add-btn{background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:10px 16px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+.row-x{background:none;border:none;color:var(--t2);font-size:20px;line-height:1;min-width:40px;min-height:44px;cursor:pointer;flex-shrink:0}
+.row-e{background:none;border:none;color:var(--acc);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;min-height:44px;padding:0 6px;cursor:pointer;flex-shrink:0}
+.pv{background:#fff;border:2px solid var(--acc);border-radius:var(--radius);padding:12px;margin-top:12px}
+.pv-h{font-size:14px;font-weight:600;margin-bottom:2px}
+.pv-n{font-size:12px;color:var(--t2);margin-bottom:8px}
+.pv-r{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--s2)}
+.pv-r input[type=checkbox]{width:22px;height:22px;margin-top:11px;accent-color:var(--acc);flex-shrink:0}
+.pv-f{flex:1;min-width:0}
+.pv-f input,.pv-f select,.ed input,.ed select{width:100%;min-height:44px;font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:5px;padding:8px 10px;margin-bottom:6px}
+.pv-r.off .pv-f{opacity:.6}
+.pv-b{display:flex;gap:8px;margin-top:10px}
+.pv-b button,.ed button{flex:1;min-height:44px;border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--t2)}
+.pv-b .go,.ed .go{background:var(--acc);border-color:var(--acc);color:#fff}
+.ed{background:#fff;border:1px solid var(--acc);border-radius:var(--radius);padding:12px;margin-bottom:8px}
+.ed-b{display:flex;gap:8px}
+.undo{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:#2A1E14;color:#fff;border-radius:8px;padding:6px 8px 6px 16px;display:none;align-items:center;justify-content:space-between;font-size:14px;z-index:90}
+.undo.on{display:flex}
+.undo button{background:none;border:none;color:#EDD89A;font-size:14px;font-weight:600;min-height:44px;padding:0 12px;cursor:pointer;font-family:'Inter',sans-serif}
+
+.days{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;margin-bottom:8px}
+.day{flex-shrink:0;min-width:62px;min-height:60px;background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);font-family:'Inter',sans-serif;color:var(--t2);padding:6px 8px;text-align:center;cursor:pointer;font-size:12px;line-height:1.35}
+.day b{display:block;font-size:15px;color:var(--text)}
+.day.on{background:var(--acc);border-color:var(--acc);color:#fff}.day.on b{color:#fff}
+.day-h{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;margin:20px 0 10px}
+.sub-h{font-size:13px;font-weight:600;color:var(--acc);margin:18px 0 8px}
+.tnote{font-size:12px;color:var(--t2);margin-top:2px}
+.evt{background:var(--surf);border:1px solid var(--border);border-left:4px solid var(--t2);border-radius:var(--radius);padding:10px 14px;margin-bottom:8px;font-size:13px}
+/* Reminder items */
+.reminder-block{background:var(--surf);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin-bottom:8px}
+.reminder-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.reminder-note{font-size:12px;color:var(--t2);line-height:1.6}
+
+/* Friday prompt */
+.prompt-box{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.prompt-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:10px}
+.prompt-text{font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap;background:var(--s2);border-radius:5px;padding:12px;border:1px solid var(--border);font-family:'Inter',sans-serif}
+.copy-btn{margin-top:12px;background:var(--acc);color:#fff;border:none;border-radius:var(--radius);padding:11px 20px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.copy-btn.copied{background:#1E5A52}
+.prompt-note{font-size:12px;color:var(--t3);margin-top:10px;line-height:1.6}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A1E14">
+<script src="config.js"></script>
+<script src="mz-sync.js"></script>
+</head>
+<body>
+<nav class="site-nav"><div class="site-nav-inner">
+  <a href="./index.html">Home</a>
+  <a href="./mazeij-day.html" class="active">My Day</a>
+  <a href="./mazeij-calendar-v2.html">Calendar</a>
+  <a href="./mazeij-spots.html">My Spots</a>
+  <a href="./mazeij-travel.html">Travel</a>
+  <a href="./mazeij-grocery.html">Grocery</a>
+  <a href="./mazeij-lists.html">My Lists</a>
+</div></nav>
+<div class="page">
+  <div class="page-title">My <strong>Day</strong></div>
+  <div class="say-box">
+    <label for="say-in">What do you want to get done?</label>
+    <textarea class="say-in" id="say-in" placeholder="Saturday: pick up my package, drop off shirts. Sunday: call Mom."></textarea>
+    <button class="add-btn" onclick="checkSaid()">Show me what you heard</button>
+    <div id="pv"></div>
+    <div class="say-msg" id="say-msg" role="status"></div>
+  </div>
+  <div class="days" id="days"></div>
+  <div id="list"></div>
+</div>
+<div class="undo" id="undo" role="status"><span id="undo-t"></span><button onclick="doUndo()">Undo</button></div>
+
+<script>
+// Uses the same saved tasks as My Priorities in the Calendar
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let tasks=[], sel='', editing=null, pending=[];
+function load(){ try{ tasks=JSON.parse(localStorage.getItem('mz-tasks'))||[]; }catch(e){ tasks=[]; } }
+function save(){ try{ localStorage.setItem('mz-tasks',JSON.stringify(tasks)); }catch(e){} }
+let n_=0; function uid(){ return 'd'+Date.now().toString(36)+(n_++).toString(36); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function ds(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function plus(k){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+k); return d; }
+function long(s){ const [y,m,d]=s.split('-').map(Number), x=new Date(y,m-1,d); return DN[x.getDay()]+', '+MN[m-1]+' '+d; }
+
+// Deleting never asks twice; Undo stays up for 8 seconds
+let undoT=null, undoFn=null;
+function offerUndo(label, fn) {
+  const u=document.getElementById('undo'); undoFn=fn;
+  document.getElementById('undo-t').textContent='Deleted '+label; u.classList.add('on');
+  clearTimeout(undoT); undoT=setTimeout(()=>u.classList.remove('on'),8000);
+}
+function doUndo() { document.getElementById('undo').classList.remove('on'); if(undoFn) undoFn(); undoFn=null; }
+
+// "Saturday", "tomorrow", "next weekend" become dates
+const DAY='(today|tonight|tomorrow|this weekend|next weekend|(?:this |next )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))';
+function dayToDate(w){
+  w=w.toLowerCase();
+  if(/today|tonight/.test(w)) return ds(new Date());
+  if(w==='tomorrow') return ds(plus(1));
+  const want=/weekend/.test(w)?6:DN.findIndex(d=>w.includes(d.toLowerCase()));
+  let k=(want-new Date().getDay()+7)%7; if(/^next/.test(w)) k+=7;
+  return ds(plus(k));
+}
+const LEAD=/^(?:(?:hey|okay|ok|so|um|uh|and|also|then|well|please|for|on|i'm going to|i am going to|i'm gonna|i have to|i need to|i want to|i'd like to|i've got to|i gotta|i likely want to|i'll|i should|have to|need to|want to|going to|gotta)\b|[\s:,\-•*])+/i;
+function parseSaid(text){
+  const out=[]; let cur='';
+  text.replace(/[’‘]/g,"'").split(/\n|;|[.!?](?=\s|$)/).forEach(line=>{
+    let s=line.replace(LEAD,'');
+    let m=s.match(new RegExp('^'+DAY+"\\b(?:'s)?[\\s:,\\-]*",'i')), day=cur;
+    if(m){ day=cur=dayToDate(m[1]); s=s.slice(m[0].length); }
+    s.split(/,\s*(?:and\s+)?(?:then\s+)?|\s+and then\s+/i).forEach(p=>{
+      let d=day; p=p.replace(LEAD,'').trim();
+      const e=p.match(new RegExp('\\s+(?:on |for )?'+DAY+'$','i'));
+      if(e){ d=dayToDate(e[1]); p=p.slice(0,e.index).trim(); }
+      if(p) out.push({title:p.charAt(0).toUpperCase()+p.slice(1),date:d===''?(sel==='any'?'':sel):d});
+    });
+  });
+  return out;
+}
+function keepPending(){ try{ if(pending.length) localStorage.setItem('mzsys-dpend',JSON.stringify(pending)); else localStorage.removeItem('mzsys-dpend'); }catch(e){} }
+function draft(v){ try{ if(v) localStorage.setItem('mzsys-dsay',v); else localStorage.removeItem('mzsys-dsay'); }catch(e){} }
+function checkSaid(){
+  pending=parseSaid(document.getElementById('say-in').value);
+  document.getElementById('say-msg').textContent=pending.length?'':'Say or type at least one thing first.';
+  keepPending(); renderPending();
+}
+function renderPending(){
+  const el=document.getElementById('pv'); if(!pending.length){ el.innerHTML=''; return; }
+  el.innerHTML='<div class="pv"><div class="pv-h">Is this right?</div><div class="pv-n">Nothing is saved yet. Fix a word, change the day, or tap × to drop it.</div>'+
+    pending.map((p,i)=>`<div class="pv-r"><div class="pv-f"><input aria-label="To do" value="${esc(p.title)}" oninput="pending[${i}].title=this.value;keepPending()"><select aria-label="Day" onchange="pending[${i}].date=this.value;keepPending()">${dayOptions(p.date)}</select></div>
+    <button class="row-x" aria-label="Drop ${esc(p.title)}" onclick="pending.splice(${i},1);keepPending();renderPending()">&#215;</button></div>`).join('')+
+    `<div class="pv-b"><button onclick="pending=[];keepPending();renderPending()">Cancel</button><button class="go" onclick="addSaid()">Add ${pending.length}</button></div></div>`;
+}
+function dayOptions(v){
+  const o=[]; for(let k=0;k<28;k++) o.push(ds(plus(k)));
+  if(v && !o.includes(v)) o.unshift(v);
+  return `<option value="">Anytime</option>`+o.map(x=>`<option value="${x}"${x===v?' selected':''}>${long(x)}</option>`).join('');
+}
+function addSaid(){
+  const good=pending.filter(p=>p.title.trim());
+  good.forEach(p=>tasks.push({id:uid(),title:p.title.trim(),category:'planning',date:p.date,note:'',link:'',done:false,created:new Date().toISOString()}));
+  if(good.length) sel=good[0].date||'any';
+  pending=[]; keepPending(); save(); document.getElementById('say-in').value=''; draft('');
+  renderPending(); render(); document.getElementById('say-msg').textContent='Added '+good.length+'.';
+}
+function row(t){
+  if(t.id===editing) return `<div class="ed"><input id="ed-t" aria-label="To do" value="${esc(t.title)}"><input id="ed-n" aria-label="Note" placeholder="Note" value="${esc(t.note)}"><select id="ed-d" aria-label="Day">${dayOptions(t.date)}</select><div class="ed-b"><button onclick="editing=null;render()">Cancel</button><button class="go" onclick="saveEdit('${esc(t.id)}')">Save</button></div></div>`;
+  return `<div class="check-item" onclick="toggle('${esc(t.id)}')"><div class="check-box ${t.done?'checked':''}"></div><div class="check-body"><div class="check-label ${t.done?'done':''}">${esc(t.title)}</div>${t.note?`<div class="tnote">${esc(t.note)}</div>`:''}</div>
+  <button class="row-e" aria-label="Edit ${esc(t.title)}" onclick="event.stopPropagation();editing='${esc(t.id)}';render()">Edit</button>
+  <button class="row-x" aria-label="Delete ${esc(t.title)}" onclick="event.stopPropagation();del('${esc(t.id)}')">&#215;</button></div>`;
+}
+function toggle(id){ const t=tasks.find(x=>x.id===id); if(t){ t.done=!t.done; save(); render(); } }
+function del(id){ const i=tasks.findIndex(x=>x.id===id); if(i<0) return; const t=tasks.splice(i,1)[0]; save(); render(); offerUndo(t.title,()=>{ tasks.splice(i,0,t); save(); render(); }); }
+function saveEdit(id){ const t=tasks.find(x=>x.id===id), v=document.getElementById('ed-t').value.trim(); if(t&&v){ t.title=v; t.note=document.getElementById('ed-n').value.trim(); t.date=document.getElementById('ed-d').value; save(); } editing=null; render(); }
+function render(){
+  const today=ds(new Date()); if(!sel) sel=today;
+  const open=d=>tasks.filter(t=>(t.date||'')===d&&!t.done).length;
+  const btn=(v,a,b,c)=>`<button class="day ${sel===v?'on':''}" aria-pressed="${sel===v}" onclick="sel='${v}';editing=null;render()">${a}<b>${b}</b>${c?c+' to do':'&nbsp;'}</button>`;
+  let h=''; for(let k=0;k<21;k++){ const d=plus(k), s=ds(d); h+=btn(s,k===0?'Today':DN[d.getDay()].slice(0,3),(d.getDate()===1||k===0?MN[d.getMonth()].slice(0,3)+' ':'')+d.getDate(),open(s)); }
+  const bar=document.getElementById('days'), x=bar.scrollLeft; bar.innerHTML=btn('any','Any','time',open(''))+h; bar.scrollLeft=x;
+  const any=sel==='any', mine=tasks.filter(t=>(t.date||'')===(any?'':sel));
+  let o=`<div class="day-h">${any?'Anytime':long(sel)}</div>`+(mine.map(row).join('')||'<div style="color:var(--t2);font-size:13px">Nothing here yet.</div>');
+  if(sel===today){ const late=tasks.filter(t=>t.date&&t.date<today&&!t.done); if(late.length) o+='<div class="sub-h">Still open from earlier</div>'+late.map(row).join(''); }
+  if(!any){ let ev=[]; try{ ev=(JSON.parse(localStorage.getItem('mz-events'))||[]).filter(e=>e.date===sel&&!/^Lead due:/.test(e.title)); }catch(e){} if(ev.length) o+='<div class="sub-h">On your calendar</div>'+ev.map(e=>`<div class="evt">${esc(e.title)}</div>`).join(''); }
+  document.getElementById('list').innerHTML=o;
+}
+load(); render();
+const sayIn=document.getElementById('say-in'); sayIn.value=localStorage.getItem('mzsys-dsay')||''; sayIn.addEventListener('input',()=>draft(sayIn.value));
+try{ pending=JSON.parse(localStorage.getItem('mzsys-dpend'))||[]; }catch(e){} renderPending();
+</script>
+</body>
+</html>

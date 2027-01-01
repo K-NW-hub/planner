@@ -57,6 +57,15 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 .modal-foot{display:flex;gap:8px;margin-top:18px}
 .btn-cancel{flex:1;background:none;border:1px solid var(--border);border-radius:5px;padding:11px;font-family:'Inter',sans-serif;font-size:14px;color:var(--t2);cursor:pointer}
 .btn-save{flex:2;background:var(--acc);color:#fff;border:none;border-radius:5px;padding:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.spots-grid{display:block}
+.city-h{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin:22px 0 10px}
+.city-g{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:600px){.city-g{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.city-g{grid-template-columns:repeat(3,1fr)}}
+.spot-act{min-height:44px}
+.undo{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:#2A1E14;color:#fff;border-radius:8px;padding:6px 8px 6px 16px;display:none;align-items:center;justify-content:space-between;font-size:14px;z-index:90}
+.undo.on{display:flex}
+.undo button{background:none;border:none;color:#EDD89A;font-size:14px;font-weight:600;min-height:44px;padding:0 12px;cursor:pointer;font-family:'Inter',sans-serif}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -71,6 +80,7 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 <body>
 <nav class="site-nav"><div class="site-nav-inner">
   <a href="./index.html">Home</a>
+  <a href="./mazeij-day.html">My Day</a>
   <a href="./mazeij-calendar-v2.html">Calendar</a>
   <a href="./mazeij-spots.html" class="active">My Spots</a>
   <a href="./mazeij-travel.html">Travel</a>
@@ -79,15 +89,16 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 </div></nav>
 <div class="page">
   <div class="page-title">My <strong>Spots</strong></div>
-  <div class="filter-row" id="type-filters"></div>
   <div class="filter-row" id="area-filters"></div>
+  <div class="filter-row" id="type-filters"></div>
   <div class="tabs">
     <button class="tab-btn active" id="tab-confirmed" onclick="setTab('confirmed')">Confirmed</button>
     <button class="tab-btn" id="tab-try" onclick="setTab('try')">Want to Try</button>
   </div>
   <div class="spots-grid" id="spots-grid"></div>
 </div>
-<button class="fab" onclick="openAdd()">+</button>
+<button class="fab" aria-label="Add a spot" onclick="openAdd()">+</button>
+<div class="undo" id="undo" role="status"><span id="undo-t"></span><button onclick="doUndo()">Undo</button></div>
 <div class="modal-bg" id="modal-bg" onclick="bgClick(event)">
   <div class="modal">
     <div class="modal-title">
@@ -106,13 +117,7 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
         <option value="other">Other</option>
       </select>
     </div>
-    <div class="fg"><label class="fl">Area</label>
-      <select class="fs" id="f-area">
-        <option value="local">Local</option>
-        <option value="coronado">Coronado &amp; San Diego</option>
-        <option value="palmdesert">Palm Desert</option>
-      </select>
-    </div>
+    <div class="fg"><label class="fl" for="f-city">City</label><input class="fi" type="text" id="f-city" list="cities" placeholder="Los Angeles, Santa Monica, Coronado…"><datalist id="cities"></datalist></div>
     <div class="fg"><label class="fl">Status</label>
       <select class="fs" id="f-status">
         <option value="confirmed">Confirmed — been here, liked it</option>
@@ -129,7 +134,19 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 <script>
 const TYPE_LABELS = { burrito:'Burritos & Tacos', coffee:'Coffee', burger:'Burgers', biscuit:'Biscuits', other:'Other' };
 const TYPE_COLORS = { burrito:'#A04E22', coffee:'#8B6914', burger:'#1E5A52', biscuit:'#8B2E2E', other:'#7A6A5A' };
-const AREA_LABELS = { local:'Local', coronado:'Coronado & San Diego', palmdesert:'Palm Desert' };
+const NO_CITY = 'City not set';
+function cityOf(s) { return s.city || NO_CITY; }
+function cities() { return [...new Set(spots.map(cityOf))].sort((a,b) => (a===NO_CITY)-(b===NO_CITY) || a.localeCompare(b)); }
+function esc(s) { return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// Deleting never asks twice; Undo stays up for 8 seconds
+let undoT=null, undoFn=null;
+function offerUndo(label, fn) {
+  const u=document.getElementById('undo'); undoFn=fn;
+  document.getElementById('undo-t').textContent='Deleted '+label; u.classList.add('on');
+  clearTimeout(undoT); undoT=setTimeout(()=>u.classList.remove('on'),8000);
+}
+function doUndo() { document.getElementById('undo').classList.remove('on'); if(undoFn) undoFn(); undoFn=null; }
+
 
 
 let spots = [];
@@ -150,13 +167,15 @@ function buildFilters() {
   tf.innerHTML = ['all',...Object.keys(TYPE_LABELS)].map(t =>
     `<div class="chip ${activeType===t?'active':''}" onclick="setTypeFilter('${t}')">${t==='all'?'All types':TYPE_LABELS[t]}</div>`
   ).join('');
-  af.innerHTML = ['all',...Object.keys(AREA_LABELS)].map(a =>
-    `<div class="chip ${activeArea===a?'active':''}" onclick="setAreaFilter('${a}')">${a==='all'?'All areas':AREA_LABELS[a]}</div>`
+  const cs = cities(); if (activeArea!=='all' && !cs.includes(activeArea)) activeArea='all';
+  af.innerHTML = ['all',...cs].map((a,i) =>
+    `<div class="chip ${activeArea===a?'active':''}" onclick="setAreaFilter(${i})">${a==='all'?'All cities':esc(a)}</div>`
   ).join('');
+  document.getElementById('cities').innerHTML = cs.filter(c=>c!==NO_CITY).map(c=>`<option value="${esc(c)}">`).join('');
 }
 
 function setTypeFilter(t) { activeType=t; buildFilters(); renderSpots(); }
-function setAreaFilter(a) { activeArea=a; buildFilters(); renderSpots(); }
+function setAreaFilter(i) { activeArea=i?cities()[i-1]:'all'; buildFilters(); renderSpots(); }
 function setTab(t) {
   currentTab=t;
   document.getElementById('tab-confirmed').classList.toggle('active', t==='confirmed');
@@ -168,27 +187,37 @@ function renderSpots() {
   const list = spots.filter(s =>
     s.status === currentTab &&
     (activeType==='all' || s.type===activeType) &&
-    (activeArea==='all' || s.area===activeArea)
+    (activeArea==='all' || cityOf(s)===activeArea)
   );
   const grid = document.getElementById('spots-grid');
   if (!list.length) { grid.innerHTML = `<div class="empty-state">No spots here yet.</div>`; return; }
-  grid.innerHTML = list.map(s => {
+  const kinds = Object.keys(TYPE_LABELS);
+  const card = s => {
     const color = TYPE_COLORS[s.type] || '#7A6A5A';
     const tryBtn = s.status==='try' ? `<button class="spot-act primary" onclick="markVisited('${s.id}')">Mark as visited</button>` : '';
     return `<div class="spot-card ${s.status}" style="border-left-color:${color};">
       <div class="spot-inner">
         <div class="spot-type" style="color:${color};">${TYPE_LABELS[s.type]||s.type}</div>
-        <div class="spot-area-tag">${AREA_LABELS[s.area]||s.area}</div>
-        <div class="spot-name">${s.name}</div>
-        <div class="spot-addr">${s.address}</div>
-        ${s.order?`<div class="spot-order-label">What to order</div><div class="spot-order">${s.order}</div>`:''}
+        <div class="spot-name">${esc(s.name)}</div>
+        <div class="spot-addr" style="color:var(--t2)">${esc(s.address)}</div>
+        ${s.order?`<div class="spot-order-label">What to order</div><div class="spot-order">${esc(s.order)}</div>`:''}
         <div class="spot-actions">
           ${tryBtn}
           <button class="spot-act" onclick="openEdit('${s.id}')">Edit</button>
+          <button class="spot-act" aria-label="Delete ${esc(s.name)}" onclick="delSpot('${s.id}')">Delete</button>
         </div>
       </div>
     </div>`;
+  };
+  grid.innerHTML = cities().map(c => {
+    const inCity = list.filter(s => cityOf(s)===c).sort((a,b) => kinds.indexOf(a.type)-kinds.indexOf(b.type));
+    return inCity.length ? `<div class="city-h">${esc(c)}</div><div class="city-g">${inCity.map(card).join('')}</div>` : '';
   }).join('');
+}
+function delSpot(id) {
+  const i = spots.findIndex(x=>x.id===id); if(i<0) return;
+  const s = spots.splice(i,1)[0]; save(); buildFilters(); renderSpots();
+  offerUndo(s.name, () => { spots.splice(i,0,s); save(); buildFilters(); renderSpots(); });
 }
 
 function markVisited(id) {
@@ -202,7 +231,7 @@ function openAdd() {
   document.getElementById('f-name').value='';
   document.getElementById('f-addr').value='';
   document.getElementById('f-type').value='burrito';
-  document.getElementById('f-area').value='local';
+  document.getElementById('f-city').value=activeArea==='all'||activeArea===NO_CITY?'':activeArea;
   document.getElementById('f-status').value='confirmed';
   document.getElementById('f-order').value='';
   document.getElementById('modal-bg').classList.add('open');
@@ -215,7 +244,7 @@ function openEdit(id) {
   document.getElementById('f-name').value=s.name;
   document.getElementById('f-addr').value=s.address;
   document.getElementById('f-type').value=s.type;
-  document.getElementById('f-area').value=s.area;
+  document.getElementById('f-city').value=s.city||'';
   document.getElementById('f-status').value=s.status;
   document.getElementById('f-order').value=s.order||'';
   document.getElementById('modal-bg').classList.add('open');
@@ -228,10 +257,10 @@ function saveSpot() {
   const name = document.getElementById('f-name').value.trim();
   if(!name) { alert('Name is required.'); return; }
   const id = document.getElementById('edit-id').value;
-  const spot = { id:id||uid(), name, address:document.getElementById('f-addr').value.trim(), type:document.getElementById('f-type').value, area:document.getElementById('f-area').value, status:document.getElementById('f-status').value, order:document.getElementById('f-order').value.trim() };
+  const spot = { id:id||uid(), name, address:document.getElementById('f-addr').value.trim(), type:document.getElementById('f-type').value, city:document.getElementById('f-city').value.trim(), status:document.getElementById('f-status').value, order:document.getElementById('f-order').value.trim() };
   if(id) { spots = spots.map(s=>s.id===id?spot:s); }
   else spots.push(spot);
-  save(); closeModal();
+  save(); closeModal(); buildFilters();
   setTab(spot.status);
 }
 
